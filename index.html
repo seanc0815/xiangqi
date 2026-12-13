@@ -78,6 +78,7 @@ const ICON = {
   g2048: `<rect width="64" height="64" fill="#bbada0"/><rect x="6" y="6" width="24" height="24" rx="3" fill="#eee4da"/><rect x="34" y="6" width="24" height="24" rx="3" fill="#f2b179"/><rect x="6" y="34" width="24" height="24" rx="3" fill="#cdc1b4"/><rect x="34" y="34" width="24" height="24" rx="3" fill="#edc22e"/>`,
   crowdrun: `<rect width="64" height="64" fill="#9aa9b8"/><path d="M22 0H42L58 64H6Z" fill="#b4c1cd"/><rect x="18" y="14" width="13" height="9" rx="2" fill="#3b82f6"/><rect x="33" y="14" width="13" height="9" rx="2" fill="#ef4444"/><circle cx="32" cy="7" r="4.5" fill="#4c1d95"/>${[[26,40],[32,38],[38,40],[23,47],[29,45],[35,45],[41,47],[26,53],[32,52],[38,53],[20,55],[44,55]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#2563eb"/>`).join("")}`,
   arrowrain: `<rect width="64" height="64" fill="#9aa9b8"/><path d="M20 0H44L60 64H4Z" fill="#b4c1cd"/>${[[24,10],[30,8],[36,10],[42,12],[27,17],[33,15],[39,18],[30,23],[36,22]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#dc2626"/>`).join("")}<g stroke="#fef3c7" stroke-width="2" stroke-linecap="round"><path d="M28 44V34M32 42V31M36 44V34"/></g><circle cx="32" cy="54" r="5" fill="#2563eb"/><path d="M24 50Q32 40 40 50" fill="none" stroke="#78350f" stroke-width="2.5"/>`,
+  rummy: `<rect width="64" height="64" fill="#2f6b55"/>${[[6,"#c0392b","7"],[22,"#1f5fae","7"],[38,"#1b1d1c","7"]].map(([x,c,t])=>`<rect x="${x}" y="10" width="15" height="21" rx="2.5" fill="#fbf6e9"/><text x="${x+7.5}" y="26" font-size="13" text-anchor="middle" fill="${c}" font-weight="900" font-family="Arial">${t}</text>`).join("")}${[[14,"3"],[30,"4"],[46,"5"]].map(([x,t])=>`<rect x="${x-7}" y="35" width="15" height="21" rx="2.5" fill="#fbf6e9"/><text x="${x+.5}" y="51" font-size="13" text-anchor="middle" fill="#d98200" font-weight="900" font-family="Arial">${t}</text>`).join("")}`,
   fengtd: `<rect width="64" height="64" fill="#18221d"/><path d="M14 4 V24 H50 V40 H14 V60" fill="none" stroke="#5e4b36" stroke-width="9" stroke-linejoin="round"/><rect x="26" y="9" width="12" height="12" rx="3" fill="#0f1512" stroke="#8fd17f" stroke-width="2"/><rect x="34" y="45" width="12" height="12" rx="3" fill="#0f1512" stroke="#eea153" stroke-width="2"/><circle cx="14" cy="11" r="3.4" fill="#e0574b"/><circle cx="43" cy="24" r="3.4" fill="#f0e6cc"/><path d="M32 15 L43 24" stroke="#8fd17f" stroke-width="1.6"/>`,
 };
 const GAMES = [
@@ -91,6 +92,7 @@ const GAMES = [
   ["light", "ooxx", "ooxx.html", "OOXX", "井字棋＋超級井字", "經典三連線；進階模式是 9 個井字組成的大井字。", "ooxx-v1"],
   ["light", "connect4", "connect4.html", "四子棋", "屏風式", "棋子從上面掉下去，橫、直、斜連成四個就贏。", "connect4-v1"],
   ["light", "quoridor", "quoridor.html", "步步為營", "牆壁棋", "先走到對面就贏；可以放牆擋路，但兩邊都會被擋到。", "quoridor-v1"],
+  ["light", "rummy", "rummy.html", "拉密", "數字牌桌遊", "湊同數字不同色、或同色連號，先把手牌出完的贏。2～4 人連線，也能打電腦。", "rummy-v1"],
   ["light", "lingxi", "lingxi.html", "心有靈犀", "默契遊戲", "2～4 人同時說一個詞，再想一個能連起大家的詞，直到全部說出同一個。", "lingxi-v1"],
   ["light", "fengtd", "fengtd.html", "烽火對壘", "卡牌塔防", "蓋塔守城、派兵攻城，雙方同時出牌再一起開打。可以打電腦或連線對戰。", "fengtd-v1"],
   ["light", "crowdrun", "crowdrun.html", "人海衝鋒", "闖關", "左右拖曳選門加人，躲開刀片、撞散敵軍，帶最多人去打終點魔王。", "crowdrun-none"],
