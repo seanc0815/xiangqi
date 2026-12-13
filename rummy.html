@@ -166,8 +166,8 @@
         <li>能放上桌的組合（至少 3 張）：<b>同數字不同顏色</b>（3 或 4 張，例如 紅7 藍7 黑7），或 <b>同顏色連號</b>（例如 橘3 橘4 橘5 橘6；1 不能接在 13 後面）。</li>
         <li>鬼牌可以當任何一張牌。</li>
         <li>輪到你時，出牌或抽一張，二選一。沒牌可出（或不想出）就抽一張，換下一個人。</li>
-        <li><b>開局</b>：第一次出牌要用自己手上的牌湊出一組或幾組，點數加起來至少 30（鬼牌算它代替的那張）。開局那一回合只能放自己的新組合，不能動桌上別人的牌。</li>
-        <li>開局之後，桌上的牌大家共用：可以接在別人的組合後面，也可以拆開、重組桌上的牌，只要回合結束時<b>桌上每一組都合法</b>、而且你至少從手上出了一張。桌上的牌不能拿回手上。</li>
+        <li><b>破冰</b>：第一次出牌要用自己手上的牌湊出一組或幾組，點數加起來至少 30（鬼牌算它代替的那張）。破冰那一回合只能放自己的新組合，不能動桌上別人的牌。</li>
+        <li>破冰之後，桌上的牌大家共用：可以接在別人的組合後面，也可以拆開、重組桌上的牌，只要回合結束時<b>桌上每一組都合法</b>、而且你至少從手上出了一張。桌上的牌不能拿回手上。</li>
         <li>先把手上的牌出完的人贏。牌堆抽完、大家都出不了牌時，手上點數最少的人贏（鬼牌算 30 點）。</li>
         <li>操作：點牌選起來（可以一次選好幾張，手上的、桌上的都可以），再點桌上的某一組把牌放進去，或按「放成新的一組」。選錯了按「收回手上」或「全部還原」。擺好按「出牌」。</li>
         <li>連線：開房間後把房號或邀請連結傳給朋友，2～4 人到齊後按「開始新局」。每個人的手牌只會顯示在自己的手機上。有人斷線超過 25 秒，其他人可以幫他抽牌跳過。</li>
@@ -256,8 +256,8 @@ function checkMove(table, rack, opened, nt) {
       if (cnt.get(k)) cnt.set(k, cnt.get(k) - 1);
       else sum += analyze(s).value;
     }
-    if ([...cnt.values()].some(v => v)) return { ok: false, why: "開局那一回合不能動桌上別人的牌" };
-    if (sum < 30) return { ok: false, why: `開局要 30 點，現在 ${sum} 點` };
+    if ([...cnt.values()].some(v => v)) return { ok: false, why: "破冰那一回合不能動桌上別人的牌" };
+    if (sum < 30) return { ok: false, why: `破冰要 30 點，現在 ${sum} 點` };
   }
   return { ok: true, used: new Set(used) };
 }
@@ -407,10 +407,10 @@ function selectable(id) {
   const w = where(id); if (!w) return false;
   if (w.rack) return true;
   if (G.opened[G.g.me]) return true;
-  return W.table[w.set].every(i => W.start.has(i));          // 還沒開局：只能動自己這回合新放的組合
+  return W.table[w.set].every(i => W.start.has(i));          // 還沒破冰：只能動自己這回合新放的組合
 }
 function tapTile(id) {
-  if (!selectable(id)) { if (W && !G.opened[G.g.me]) hint("還沒開局，不能動桌上別人的牌"); return; }
+  if (!selectable(id)) { if (W && !G.opened[G.g.me]) hint("還沒破冰，不能動桌上別人的牌"); return; }
   const i = sel.indexOf(id);
   if (i >= 0) sel.splice(i, 1); else sel.push(id);
   render();
@@ -428,7 +428,7 @@ function cleanup() { W.table = W.table.filter(s => s.length).map(tidy); }
 function dropOn(s) {
   if (!W || !sel.length) return;
   const target = W.table[s];
-  if (!G.opened[G.g.me] && !target.every(i => W.start.has(i))) { hint("還沒開局，不能接在別人的組合上"); return; }
+  if (!G.opened[G.g.me] && !target.every(i => W.start.has(i))) { hint("還沒破冰，不能接在別人的組合上"); return; }
   const moving = takeSel();
   target.push(...moving);
   sel = []; cleanup(); render();
@@ -512,7 +512,7 @@ function render() {
     const d = document.createElement("div");
     const off = on && (() => { const doc = MP.docs[G.g.pids[p]]; return !doc || !MP.present(doc); })();
     d.className = "pl" + (!G.over && G.turn === p ? " turn" : "") + (off ? " off" : "");
-    d.innerHTML = `<span class="dot p${p}"></span><span>${esc(nm)}${p === G.g.me && on ? "（你）" : ""}</span><span class="cnt">${G.racks[p].length} 張</span>${G.opened[p] ? "" : '<span class="tag">未開局</span>'}${off ? '<span class="tag">離線</span>' : ""}`;
+    d.innerHTML = `<span class="dot p${p}"></span><span>${esc(nm)}${p === G.g.me && on ? "（你）" : ""}</span><span class="cnt">${G.racks[p].length} 張</span>${G.opened[p] ? "" : '<span class="tag">未破冰</span>'}${off ? '<span class="tag">離線</span>' : ""}`;
     pl.appendChild(d);
   });
 
@@ -543,12 +543,12 @@ function render() {
   $("rackLabel").textContent = me >= 0 && G ? `我的牌（${rack.length} 張）` : "我的牌";
   $("tools").hidden = !W;
 
-  // 開局點數
+  // 破冰點數
   let meld = "";
   if (W && !G.opened[me]) {
     const cnt = new Map(); for (const s of G.table) { const k = canon(s); cnt.set(k, (cnt.get(k) || 0) + 1); }
     let sum = 0; for (const s of W.table) { const k = canon(s); if (cnt.get(k)) cnt.set(k, cnt.get(k) - 1); else { const a = analyze(s); if (a) sum += a.value; } }
-    meld = `開局點數 <b>${sum}</b> / 30`;
+    meld = `破冰點數 <b>${sum}</b> / 30`;
   }
   $("meld").innerHTML = meld;
 
