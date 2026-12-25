@@ -1,0 +1,308 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="棋盤小館"><meta name="theme-color" content="#131917"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><title>比手畫腳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+  /* 比手畫腳（2026-12-25，Gabi：「可以幫我做一個比手畫腳的遊戲嗎 隨機出題目」） */
+  :root {
+    --ground: #e7ece4; --panel: #f5f7f2; --ink: #1d2723; --muted: #5d6b64; --rule: #cbd4cb;
+    --jade: #2e7a67; --on-jade: #fff; --jade-soft: rgba(46, 122, 103, .16); --accent: #b0261d;
+    --f-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #131917; --panel: #1b2320; --ink: #e2e9e4; --muted: #95a59d; --rule: #2b3732;
+      --jade: #5fb59d; --on-jade: #0f1a16; --jade-soft: rgba(95, 181, 157, .18); --accent: #e0574b;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { background: var(--ground); color: var(--ink); }
+  body { font-family: var(--f-body); font-size: 16px; line-height: 1.55; margin: 0; -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible, a:focus-visible, textarea:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+  .screen { max-width: 560px; margin: 0 auto; padding: 22px 16px 32px; display: grid; gap: 20px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  h1 { font-weight: 900; font-size: 36px; line-height: 1; margin: 0; }
+  h2 { font-size: 15px; font-weight: 700; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: baseline; }
+  p { margin: 0; } .muted { color: var(--muted); font-size: 14px; }
+  .back { color: var(--muted); text-decoration: none; border: 1px solid var(--rule); border-radius: 99px; padding: 8px 14px; font-size: 14px; white-space: nowrap; }
+  .chips, .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; min-height: 44px; }
+  .chip[aria-pressed="true"] { background: var(--jade-soft); border-color: var(--jade); font-weight: 700; }
+  .link { background: none; border: 0; padding: 4px 0; color: var(--jade); font-size: 14px; font-weight: 500; }
+  textarea { width: 100%; min-height: 90px; margin-top: 8px; font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; }
+  summary { cursor: pointer; font-weight: 700; font-size: 15px; }
+  .big { width: 100%; min-height: 58px; border-radius: 14px; border: 1px solid var(--rule); background: var(--panel); font-size: 18px; font-weight: 700; }
+  .big.go { background: var(--jade); border-color: var(--jade); color: var(--on-jade); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* 換人 */
+  .ready { min-height: 88vh; min-height: 88dvh; align-content: center; text-align: center; }
+  .ready .team { font-weight: 900; font-size: clamp(48px, 16vw, 80px); line-height: 1.1; }
+  .scores { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); text-align: left; }
+  .scores li { display: flex; justify-content: space-between; padding: 10px 4px; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+  .scores li.on { font-weight: 700; color: var(--jade); }
+
+  /* 出題：整個畫面就是一張題目卡 */
+  #play { position: fixed; inset: 0; background: var(--ground); display: grid; grid-template-rows: auto 1fr auto; gap: 14px; user-select: none; -webkit-user-select: none;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(18px + env(safe-area-inset-bottom, 0px)); }
+  .hud { display: flex; justify-content: space-between; align-items: center; }
+  .hud > * { flex: 1; } .hud > :last-child { text-align: right; }
+  #clock { text-align: center; font-size: 40px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+  #play.hurry #clock { color: var(--accent); }
+  #card { background: var(--panel); border: 1px solid var(--rule); border-radius: 22px; display: grid; place-content: center; justify-items: center; text-align: center; gap: 14px; padding: 18px; min-height: 0; overflow: hidden; container-type: inline-size; }
+  #word { font-weight: 900; line-height: 1.2; text-wrap: balance; }
+  #play .big { min-height: 84px; font-size: 22px; }
+  #play .row { grid-template-columns: 1fr 1.6fr; }
+  #play .big:disabled { opacity: .45; }
+
+  /* 結算 */
+  .words { display: grid; gap: 8px; }
+  .words button { display: flex; justify-content: space-between; gap: 12px; text-align: left; width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--rule); background: var(--panel); color: var(--muted); }
+  .words button[aria-pressed="true"] { color: var(--ink); border-color: var(--jade); background: var(--jade-soft); font-weight: 700; }
+  .count { margin: 8px 0 12px; font-size: 64px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+</style>
+
+<main id="setup" class="screen">
+  <div class="top"><h1>比手畫腳</h1><a class="back" href="./">← 全部遊戲</a></div>
+  <p class="muted">一個人看手機比動作，隊友猜。不能說話、不能發出聲音、不能用嘴型。</p>
+  <button class="big" id="resume" hidden></button>
+  <section><h2>題目 <button class="link" id="all"></button></h2><div class="chips" id="cats"></div></section>
+  <section><h2>隊伍</h2><div class="seg" id="teams"></div></section>
+  <section><h2>每次時間</h2><div class="seg" id="secs"></div></section>
+  <section id="roundBox"><h2>每隊上場</h2><div class="seg" id="rounds"></div></section>
+  <details id="ownBox"><summary>加入自己的題目</summary>
+    <textarea id="own" aria-label="自己的題目" placeholder="一行一題，例如朋友的名字、只有你們懂的梗"></textarea></details>
+  <div><button class="big go" id="start">開始</button><p class="muted" id="left" style="text-align:center;margin-top:8px"></p></div>
+</main>
+
+<main id="ready" class="screen ready" hidden>
+  <p class="muted" id="rdInfo"></p>
+  <div class="team" id="rdTeam"></div>
+  <p id="rdHint">把手機交給要比動作的人，別讓隊友看到螢幕。</p>
+  <button class="big go" id="rdGo">準備好了</button>
+  <ul class="scores" id="rdScores"></ul>
+  <button class="link" id="rdQuit">結束這場</button>
+</main>
+
+<main id="play" hidden>
+  <div class="hud"><span id="hits"></span><span id="clock" role="timer"></span><span><button class="link" id="stop"></button></span></div>
+  <div id="card"><div class="muted" id="cat"></div><div id="word" aria-live="polite"></div></div>
+  <div class="row"><button class="big" id="skip">跳過</button><button class="big go" id="hit">答對</button></div>
+</main>
+
+<main id="result" class="screen" hidden>
+  <div><p class="muted" id="rsTeam"></p><div class="count" id="rsCount"></div><p class="muted">按錯了可以點題目更改</p></div>
+  <div class="words" id="rsWords"></div>
+  <button class="big go" id="rsNext"></button>
+</main>
+
+<main id="final" class="screen ready" hidden>
+  <p class="muted">比賽結束</p><div class="team" id="fnTeam"></div>
+  <ul class="scores" id="fnScores"></ul>
+  <button class="big go" id="fnAgain">同樣設定再來一場</button>
+  <button class="link" id="fnHome">回到設定</button>
+</main>
+
+<script>
+const BANK = {
+  "動作": "刷牙 洗頭 吹頭髮 刮鬍子 化妝 綁鞋帶 換燈泡 拖地 曬衣服 摺棉被 燙衣服 洗碗 切洋蔥 煎蛋 包水餃 擀麵皮 餵嬰兒 換尿布 哄小孩睡覺 遛狗 撈金魚 夾娃娃 自拍 滑手機 打噴嚏 打哈欠 夢遊 打呼 失眠 鬧鐘響了起不來 趕公車 擠捷運 找不到鑰匙 忘記帶錢包 踩到狗大便 踩到樂高 撞到小拇趾 被蚊子咬 打蟑螂 看恐怖片 坐雲霄飛車 走鋼索 拔河 放風箏 放鞭炮 搭帳篷 烤肉 釣魚 爬樹 翻牆 偷看手機 求婚 吵架 分手 哭著吃飯 拆禮物 吹蠟燭 量體重 抽血 看牙醫 吞藥 滴眼藥水 停車 換輪胎 加油 騎機車載人 撐傘被風吹翻 穿太緊的牛仔褲 吃到很辣的東西 吃到很酸的東西 燙到舌頭 鞋子裡有石頭 電梯裡放屁 上課睡覺被抓到 考試作弊 抱西瓜 倒立 伏地挺身 仰臥起坐 跳繩 呼拉圈",
+  "動物": "猴子 大象 長頸鹿 企鵝 袋鼠 無尾熊 貓熊 獅子 老虎 兔子 烏龜 青蛙 鱷魚 蛇 老鷹 貓頭鷹 孔雀 公雞 鴨子 天鵝 紅鶴 啄木鳥 蝙蝠 蝴蝶 蜜蜂 蚊子 蜘蛛 螞蟻 毛毛蟲 蝸牛 螃蟹 龍蝦 章魚 水母 鯊魚 海豚 鯨魚 海獅 海星 河豚 馬 牛 羊 豬 狗 貓 倉鼠 松鼠 刺蝟 駱駝 犀牛 河馬 斑馬 大猩猩 樹懶 狐狸 浣熊 水獺 北極熊 恐龍 變色龍 螳螂 蟑螂 蚯蚓 蠍子 螢火蟲 食蟻獸 犰狳 水豚 鴕鳥",
+  "職業": "醫生 護理師 牙醫 老師 警察 消防員 廚師 服務生 理髮師 司機 機長 空服員 農夫 漁夫 攝影師 畫家 歌手 指揮家 鋼琴家 鼓手 DJ 舞者 模特兒 演員 導演 魔術師 小丑 法官 律師 記者 主播 郵差 外送員 工程師 水電工 木匠 清潔人員 保全 搬家工人 太空人 科學家 偵探 小偷 間諜 忍者 海盜 牛仔 國王 殭屍 吸血鬼 聖誕老人 美人魚 拳擊手 裁判 相撲選手 芭蕾舞者 調酒師 咖啡師 按摩師 刺青師 算命師 乩童 法師 救生員 潛水員 馴獸師 直播主 實況主 電競選手 交通警察 收銀員 加油站員工 房仲 YouTuber",
+  "運動": "籃球 足球 棒球 排球 網球 羽球 桌球 高爾夫球 保齡球 撞球 躲避球 橄欖球 曲棍球 冰上曲棍球 壘球 游泳 仰式 蛙式 蝶式 跳水 水上芭蕾 衝浪 潛水 划船 獨木舟 風帆 滑水 滑雪 滑板 直排輪 溜冰 花式滑冰 冰壺 舉重 體操 吊環 鞍馬 跳馬 跳箱 跳高 跳遠 撐竿跳 跨欄 鉛球 標槍 鐵餅 鏈球 馬拉松 接力賽 射箭 射擊 擊劍 拳擊 柔道 跆拳道 空手道 摔角 相撲 太極拳 瑜伽 攀岩 高空彈跳 跳傘 騎馬 鬥牛 賽車 飛盤 飛鏢 啦啦隊 街舞 鋼管舞 健美比賽",
+  "日常物品": "雨傘 牙刷 吹風機 剪刀 釘書機 橡皮擦 鉛筆盒 計算機 滑鼠 鍵盤 耳機 麥克風 相機 望遠鏡 顯微鏡 放大鏡 手電筒 打火機 蠟燭 鬧鐘 手錶 眼鏡 隱形眼鏡 帽子 圍巾 手套 襪子 高跟鞋 拖鞋 領帶 皮帶 背包 行李箱 鑰匙 錢包 冰箱 微波爐 電鍋 烤箱 果汁機 洗衣機 吸塵器 電風扇 冷氣 電視遙控器 馬桶 衛生紙 蓮蓬頭 浴缸 鏡子 梳子 口紅 香水 指甲剪 棉花棒 體溫計 口罩 輪椅 拐杖 嬰兒車 購物車 腳踏車 機車 電梯 手扶梯 販賣機 提款機 開瓶器 保溫瓶 筷子 平底鍋 菜刀 掃把 馬桶吸盤 電蚊拍 捕蚊燈 彈簧床 搖椅 吊床 氣球 溜溜球 魔術方塊 樂高 骰子 撲克牌 吉他 小提琴 喇叭 鐵鎚 螺絲起子 電鑽 鋸子 梯子 滅火器 降落傘",
+  "食物": "珍珠奶茶 火鍋 牛排 漢堡 薯條 披薩 熱狗 壽司 拉麵 義大利麵 牛肉麵 小籠包 水餃 粽子 月餅 湯圓 年糕 臭豆腐 蚵仔煎 雞排 鹽酥雞 滷肉飯 蔥油餅 刈包 糖葫蘆 棉花糖 爆米花 冰淇淋 剉冰 布丁 蛋糕 甜甜圈 鬆餅 巧克力 口香糖 棒棒糖 洋芋片 泡麵 茶葉蛋 荷包蛋 烤地瓜 玉米 香蕉 西瓜 鳳梨 榴槤 椰子 葡萄 檸檬 奇異果 火龍果 芒果 甘蔗 辣椒 洋蔥 大蒜 香菜 苦瓜 南瓜 花椰菜 螃蟹 龍蝦 生蠔 烤乳豬 北京烤鴨 春捲 烤肉串 關東煮 章魚燒 納豆 吐司 三明治 可頌 蛋塔 仙草 豆花 咖啡 啤酒 紅酒",
+  "電影動漫": "鐵達尼號 哈利波特 蜘蛛人 蝙蝠俠 超人 鋼鐵人 雷神索爾 綠巨人浩克 美國隊長 黑豹 星際大戰 侏羅紀公園 金剛 哥吉拉 變形金剛 魔戒 神鬼奇航 駭客任務 不可能的任務 終極警探 捍衛戰士 玩命關頭 厲陰宅 七夜怪談 屍速列車 寄生上流 魷魚遊戲 葉問 功夫 少林足球 海角七號 臥虎藏龍 冰雪奇緣 獅子王 阿拉丁 小美人魚 睡美人 白雪公主 灰姑娘 美女與野獸 木偶奇遇記 小飛象 玩具總動員 海底總動員 瓦力 天外奇蹟 料理鼠王 小小兵 功夫熊貓 史瑞克 馴龍高手 海綿寶寶 湯姆貓與傑利鼠 哆啦A夢 櫻桃小丸子 蠟筆小新 名偵探柯南 皮卡丘 七龍珠 航海王 火影忍者 灌籃高手 鬼滅之刃 進擊的巨人 咒術迴戰 獵人 死亡筆記本 美少女戰士 庫洛魔法使 排球少年 間諜家家酒 鏈鋸人 我的英雄學院 一拳超人 龍貓 神隱少女 霍爾的移動城堡 你的名字",
+  "台灣生活": "倒垃圾追垃圾車 等紅燈看手機 排隊買雞排 便利商店集點 加熱便當 領包裹 騎車遇到下雨 穿雨衣 找停車位 兩段式左轉 颱風天泡麵 看颱風假公告 地震搖一下 拜拜 擲筊 抽籤 燒金紙 媽祖遶境 鑽轎底 八家將 舞龍舞獅 放天燈 搶頭香 發紅包 打麻將 刮刮樂 對發票 夜市射氣球 夜市套圈圈 夜市殺價 唱KTV 搶麥克風 辦桌打包 喝喜酒 丟捧花 鬧洞房 泡溫泉 吃到飽 手搖飲去冰微糖 吸管戳不破杯子 擠高鐵自由座 讓座 坐過站 搭公車拉環站不穩 升旗典禮 國歌 午休趴著睡 打掃時間 健康操 大隊接力 考駕照 當兵 踢正步 折豆腐棉被 站夜哨 投票 警察臨檢 酒測 開罰單 機車發不動 汽車拋錨 阿嬤夾菜 被問什麼時候結婚 躲親戚 搶衛生紙 搶演唱會門票 補習 熬夜趕報告 上台報告 分組沒人要 遲到被罵 老闆來了裝忙 下班打卡 廣場舞 公園下象棋 跳蚤市場 自助洗衣 藥燉排骨 掃墓 烤肉吃月餅",
+  "電玩": "超級瑪利歐 薩爾達傳說 寶可夢 俄羅斯方塊 貪食蛇 小精靈 憤怒鳥 水果忍者 神廟逃亡 糖果傳奇 植物大戰殭屍 當個創世神 動物森友會 健身環大冒險 跳舞機 太鼓達人 快打旋風 鐵拳 音速小子 洛克人 星之卡比 瑪利歐賽車 任天堂明星大亂鬥 英雄聯盟 傳說對決 特戰英豪 Apex 絕地求生 虹彩六號 俠盜獵車手 魔物獵人 艾爾登法環 惡靈古堡 楓之谷 跑跑卡丁車 爆爆王 世紀帝國 模擬市民 太空狼人殺 糖豆人 節奏光劍 拆炸彈 狙擊 丟閃光彈 丟煙霧彈 撿補包 換彈匣 復活隊友 跳傘落地 躲草叢 打王 抽卡 抽到SSR 歐皇 斷線 延遲爆高 隊友掛機 鍵盤壞掉 摔手把 開寶箱 躲毒圈 盾牌擋子彈 蹲下偷襲 二段跳",
+  "成語（難）": "守株待兔 畫蛇添足 對牛彈琴 井底之蛙 狐假虎威 騎虎難下 虎頭蛇尾 雞飛狗跳 雞犬不寧 狗急跳牆 貓哭耗子 亡羊補牢 殺雞儆猴 打草驚蛇 引狼入室 龍飛鳳舞 馬到成功 走馬看花 懸崖勒馬 一石二鳥 如魚得水 混水摸魚 掩耳盜鈴 刻舟求劍 拔苗助長 自相矛盾 愚公移山 臥薪嘗膽 破釜沉舟 四面楚歌 三顧茅廬 草船借箭 負荊請罪 聞雞起舞 鑿壁偷光 懸梁刺股 杯弓蛇影 望梅止渴 畫餅充飢 飲水思源 囫圇吞棗 狼吞虎嚥 垂涎三尺 津津有味 捧腹大笑 眉開眼笑 破涕為笑 哭笑不得 目瞪口呆 張牙舞爪 手忙腳亂 手舞足蹈 抓耳撓腮 搖頭晃腦 垂頭喪氣 怒髮衝冠 咬牙切齒 面紅耳赤 汗流浹背 氣喘如牛 健步如飛 東張西望 左顧右盼 瞻前顧後 躡手躡腳 偷雞摸狗 小心翼翼 呼風喚雨 雷聲大雨點小 翻山越嶺 披星戴月 七上八下 五體投地 三頭六臂 頂天立地 一手遮天 一刀兩斷 一箭雙鵰 百發百中 開門見山 閉門造車 落井下石 雪中送炭 錦上添花 火上加油 隔牆有耳 隔岸觀火 飛蛾撲火 坐井觀天 金雞獨立 魂飛魄散"
+};
+for (const k in BANK) BANK[k] = [...new Set(BANK[k].split(" "))];
+const OWN = "自己的題目";
+const $ = id => document.getElementById(id);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+const S = Object.assign({ cats: Object.keys(BANK).filter(k => k !== "成語（難）" && k !== "電玩"), teams: 2, secs: 60, rounds: 3, own: "" }, load("charades-set", {}));
+let used = new Set(load("charades-used", []));       // 出過的題目：全部出完之前不重複，跨場也記得
+let G = load("charades-game", null);                  // {teams,secs,rounds,score[],turn}
+let T = null;                                         // 這一次上場
+
+function show(id) { for (const s of ["setup", "ready", "play", "result", "final"]) $(s).hidden = s !== id; scrollTo(0, 0); }
+
+/* ---- 題庫 ---- */
+function pool() {
+  const m = new Map();
+  for (const w of S.own.split(/\r?\n/).map(x => x.trim()).filter(Boolean)) m.set(w, OWN);
+  for (const c of S.cats) for (const w of BANK[c] || []) if (!m.has(w)) m.set(w, c);
+  return [...m];
+}
+function draw() {
+  const all = pool(), now = T ? T.list.map(x => x.w) : [];
+  let p = all.filter(([w]) => !used.has(w));
+  if (!p.length) {                                    // 全出完 → 重新洗牌，但盡量避開這一輪剛出過的
+    all.forEach(([w]) => used.delete(w));
+    p = all.filter(([w]) => !now.includes(w));
+    if (!p.length) p = all.filter(([w]) => w !== now[now.length - 1]);
+    if (!p.length) p = all;
+  }
+  // 先抽類別再抽題目，題目多的類別才不會一直出現
+  const cs = [...new Set(p.map(x => x[1]))], c = cs[Math.floor(Math.random() * cs.length)];
+  const q = p.filter(x => x[1] === c), r = q[Math.floor(Math.random() * q.length)];
+  used.add(r[0]); save("charades-used", [...used]);
+  return { w: r[0], c: r[1], ok: false };
+}
+
+/* ---- 設定 ---- */
+function seg(id, opts, key) {
+  $(id).replaceChildren(...opts.map(([v, t]) => {
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = t;
+    b.setAttribute("aria-pressed", S[key] === v); b.onclick = () => { S[key] = v; setup(); }; return b;
+  }));
+}
+function setup() {
+  save("charades-set", S);
+  $("cats").replaceChildren(...Object.keys(BANK).map(k => {
+    const b = document.createElement("button"); b.className = "chip"; b.textContent = k;
+    b.setAttribute("aria-pressed", S.cats.includes(k));
+    b.onclick = () => { S.cats = S.cats.includes(k) ? S.cats.filter(x => x !== k) : [...S.cats, k]; setup(); }; return b;
+  }));
+  const full = S.cats.length === Object.keys(BANK).length;
+  $("all").textContent = full ? "全部取消" : "全選";
+  $("all").onclick = () => { S.cats = full ? [] : Object.keys(BANK); setup(); };
+  seg("teams", [[1, "不分隊"], [2, "2 隊"], [3, "3 隊"], [4, "4 隊"]], "teams");
+  seg("secs", [[60, "60 秒"], [90, "90 秒"], [120, "120 秒"], [0, "不限時"]], "secs");
+  seg("rounds", [[1, "1 次"], [3, "3 次"], [5, "5 次"]], "rounds");
+  $("roundBox").hidden = S.teams === 1;
+  count();
+  $("resume").hidden = !G;
+  if (G) $("resume").textContent = "接著上次玩：" + (G.teams > 1 ? G.score.join(" 比 ") : "已答對 " + G.score[0] + " 題");
+}
+function count() {
+  const n = pool().length;
+  $("start").disabled = !n;
+  $("left").textContent = n ? `題庫共 ${n} 題，出完之前不會重複` : "至少選一種題目";
+}
+$("own").value = S.own; $("ownBox").open = !!S.own;
+$("own").oninput = () => { S.own = $("own").value; save("charades-set", S); count(); };
+$("start").onclick = () => newGame();
+$("resume").onclick = () => { if (pool().length) ready(); };
+function newGame() {
+  G = { teams: S.teams, secs: S.secs, rounds: S.teams === 1 ? 0 : S.rounds, score: Array(S.teams).fill(0), turn: 0 };
+  ready();
+}
+
+/* ---- 換人 ---- */
+const NAMES = ["紅隊", "藍隊", "綠隊", "黃隊"];
+function scores(el, on) {
+  el.hidden = G.teams === 1;
+  el.replaceChildren(...G.score.map((n, i) => {
+    const li = document.createElement("li"); if (i === on) li.className = "on";
+    li.innerHTML = `<span>${NAMES[i]}</span><span>${n} 分</span>`; return li;
+  }));
+}
+function ready() {
+  save("charades-game", G);
+  const t = G.turn % G.teams;
+  $("rdTeam").textContent = G.teams === 1 ? "下一位" : NAMES[t];
+  $("rdInfo").textContent = G.teams === 1 ? `目前一共答對 ${G.score[0]} 題` : `第 ${Math.floor(G.turn / G.teams) + 1} 次上場，共 ${G.rounds} 次`;
+  scores($("rdScores"), t); show("ready");
+}
+$("rdQuit").onclick = () => { if (G.teams > 1 && G.turn) final(); else home(); };
+function home() { G = null; save("charades-game", null); setup(); show("setup"); }
+
+/* ---- 出題 ---- */
+let AC = null, lock = null;
+function beep(f, d = .12, at = 0) {
+  if (!AC) return;
+  const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + at;
+  o.frequency.value = f; g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d);
+}
+async function awake(on) {                            // 比動作時螢幕不要自己關掉
+  try { if (on) lock = await navigator.wakeLock.request("screen"); else { await lock?.release(); lock = null; } } catch {}
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && T) awake(true); });
+
+$("rdGo").onclick = () => {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch {}
+  awake(true);
+  T = { list: [], n: 3, phase: "count", busy: 0 };
+  $("play").classList.remove("hurry"); $("clock").textContent = ""; $("cat").textContent = ""; $("hits").textContent = "";
+  $("stop").textContent = "取消"; $("skip").disabled = $("hit").disabled = true;
+  show("play"); tick3();
+};
+function tick3() {
+  if (!T || T.phase !== "count") return;
+  if (T.n === 0) return go();
+  $("word").textContent = T.n; $("word").style.fontSize = "120px"; beep(520); T.n--;
+  T.timer = setTimeout(tick3, 800);
+}
+function go() {
+  T.phase = "on"; beep(880, .3);
+  $("skip").disabled = $("hit").disabled = false; $("stop").textContent = "提早結束";
+  T.end = G.secs ? Date.now() + G.secs * 1000 : 0; T.last = -1;
+  next(); clock(); T.timer = setInterval(clock, 100);
+}
+function clock() {
+  if (!T || T.phase !== "on") return;
+  if (!T.end) { $("clock").textContent = ""; return; }
+  const s = Math.max(0, Math.ceil((T.end - Date.now()) / 1000));
+  if (s !== T.last) {
+    T.last = s; $("clock").textContent = s; $("play").classList.toggle("hurry", s <= 10);
+    if (s <= 5 && s > 0) beep(660, .08);
+  }
+  if (!s) { beep(330, .5); beep(220, .7, .25); navigator.vibrate?.(400); finish(); }
+}
+function next() {
+  const q = draw(); T.list.push(q);
+  $("cat").textContent = q.c; $("word").textContent = q.w;
+  $("word").style.fontSize = `min(96px, ${Math.floor(92 / Math.max(2, Math.min(q.w.length, 5)))}cqw)`;   // 5 個字以內一行，再長就換行
+  $("hits").textContent = `答對 ${T.list.filter(x => x.ok).length}`;
+}
+function answer(ok) {
+  if (!T || T.phase !== "on" || Date.now() < T.busy) return;
+  T.busy = Date.now() + 350;                          // 擋連點，免得一次跳兩題
+  T.list[T.list.length - 1].ok = ok;
+  ok ? (beep(784, .1), beep(1046, .16, .09)) : beep(300, .1);
+  next();
+}
+$("hit").onclick = () => answer(true);
+$("skip").onclick = () => answer(false);
+$("stop").onclick = () => {
+  if (!T) return;
+  if (T.phase === "count") { clearTimeout(T.timer); T = null; awake(false); ready(); } else finish();
+};
+function finish() { clearInterval(T.timer); T.phase = "done"; awake(false); result(); T.shown = Date.now(); }
+
+/* ---- 結算 ---- */
+function result() {
+  const n = T.list.filter(x => x.ok).length, t = G.turn % G.teams;
+  $("rsTeam").textContent = G.teams === 1 ? "這次答對" : NAMES[t] + "這次答對";
+  $("rsCount").textContent = n + " 題";
+  $("rsWords").replaceChildren(...T.list.map(x => {
+    const b = document.createElement("button"), a = document.createElement("span"), c = document.createElement("span");
+    a.textContent = x.w; c.textContent = x.ok ? "答對" : "沒答對"; b.append(a, c);
+    b.setAttribute("aria-pressed", x.ok);
+    b.onclick = () => { if (Date.now() - T.shown < 600) return; x.ok = !x.ok; result(); }; return b;   // 時間到的瞬間還在按，不要誤改
+  }));
+  $("rsNext").textContent = G.rounds && G.turn + 1 >= G.rounds * G.teams ? "看結果" : G.teams === 1 ? "下一位" : `換${NAMES[(G.turn + 1) % G.teams]}`;
+  show("result");
+}
+$("rsNext").onclick = () => {
+  if (!T || Date.now() - T.shown < 600) return;
+  G.score[G.turn % G.teams] += T.list.filter(x => x.ok).length; G.turn++; T = null;
+  if (G.rounds && G.turn >= G.rounds * G.teams) final(); else ready();
+};
+function final() {
+  const m = Math.max(...G.score), w = G.score.flatMap((n, i) => n === m ? [i] : []);
+  $("fnTeam").textContent = w.length > 1 ? "平手" : NAMES[w[0]] + "贏了";
+  scores($("fnScores"), w.length > 1 ? -1 : w[0]); save("charades-game", null); show("final");
+}
+$("fnAgain").onclick = () => newGame();
+$("fnHome").onclick = home;
+
+setup();
+</script>
