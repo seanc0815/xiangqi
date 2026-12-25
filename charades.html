@@ -62,16 +62,18 @@
   .words { display: grid; gap: 8px; }
   .words button { display: flex; justify-content: space-between; gap: 12px; text-align: left; width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--rule); background: var(--panel); color: var(--muted); }
   .words button[aria-pressed="true"] { color: var(--ink); border-color: var(--jade); background: var(--jade-soft); font-weight: 700; }
-  .count { margin: 8px 0 12px; font-size: 64px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+  .count { margin: 8px 0 12px; font-size: clamp(40px, 13vw, 60px); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
 </style>
 
 <main id="setup" class="screen">
   <div class="top"><h1>比手畫腳</h1><a class="back" href="./">← 全部遊戲</a></div>
   <p class="muted">一個人看手機比動作，隊友猜。不能說話、不能發出聲音、不能用嘴型。</p>
   <button class="big" id="resume" hidden></button>
+  <section><h2>玩法</h2><div class="seg" id="mode"></div><p class="muted" id="modeHint" style="margin-top:8px"></p></section>
+  <section id="goalBox"><h2>題數</h2><div class="seg" id="goal"></div></section>
+  <section id="secBox"><h2>每次時間</h2><div class="seg" id="secs"></div></section>
   <section><h2>題目 <button class="link" id="all"></button></h2><div class="chips" id="cats"></div></section>
   <section><h2>隊伍</h2><div class="seg" id="teams"></div></section>
-  <section><h2>每次時間</h2><div class="seg" id="secs"></div></section>
   <section id="roundBox"><h2>每隊上場</h2><div class="seg" id="rounds"></div></section>
   <details id="ownBox"><summary>加入自己的題目</summary>
     <textarea id="own" aria-label="自己的題目" placeholder="一行一題，例如朋友的名字、只有你們懂的梗"></textarea></details>
@@ -125,9 +127,10 @@ const $ = id => document.getElementById(id);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
-const S = Object.assign({ cats: Object.keys(BANK).filter(k => k !== "成語（難）" && k !== "電玩"), teams: 2, secs: 60, rounds: 3, own: "" }, load("charades-set", {}));
+const S = Object.assign({ cats: Object.keys(BANK).filter(k => k !== "成語（難）" && k !== "電玩"), mode: "goal", goal: 10, teams: 1, secs: 60, rounds: 3, own: "" }, load("charades-set", {}));
 let used = new Set(load("charades-used", []));       // 出過的題目：全部出完之前不重複，跨場也記得
-let G = load("charades-game", null);                  // {teams,secs,rounds,score[],turn}
+let G = load("charades-game", null);                  // {mode,goal,teams,secs,rounds,score[],ms[],best,turn}
+if (G && !G.ms) G = null;                             // 舊版存的
 let T = null;                                         // 這一次上場
 
 function show(id) { for (const s of ["setup", "ready", "play", "result", "final"]) $(s).hidden = s !== id; scrollTo(0, 0); }
@@ -172,13 +175,18 @@ function setup() {
   const full = S.cats.length === Object.keys(BANK).length;
   $("all").textContent = full ? "全部取消" : "全選";
   $("all").onclick = () => { S.cats = full ? [] : Object.keys(BANK); setup(); };
+  const goal = S.mode === "goal";
+  seg("mode", [["goal", "固定題數"], ["time", "限時搶答"]], "mode");
+  $("modeHint").textContent = goal ? "答對設定的題數為止，看花多久。跳過會換一題，不算題數。" : "時間內答對越多越好。";
+  $("goalBox").hidden = !goal; $("secBox").hidden = goal;
+  seg("goal", [[3, "3 題"], [5, "5 題"], [10, "10 題"], [15, "15 題"], [20, "20 題"]], "goal");
   seg("teams", [[1, "不分隊"], [2, "2 隊"], [3, "3 隊"], [4, "4 隊"]], "teams");
   seg("secs", [[60, "60 秒"], [90, "90 秒"], [120, "120 秒"], [0, "不限時"]], "secs");
   seg("rounds", [[1, "1 次"], [3, "3 次"], [5, "5 次"]], "rounds");
   $("roundBox").hidden = S.teams === 1;
   count();
   $("resume").hidden = !G;
-  if (G) $("resume").textContent = "接著上次玩：" + (G.teams > 1 ? G.score.join(" 比 ") : "已答對 " + G.score[0] + " 題");
+  if (G) $("resume").textContent = "接著上次玩：" + (G.mode === "goal" ? `每次 ${G.goal} 題` : G.teams > 1 ? G.score.join(" 比 ") : "已答對 " + G.score[0] + " 題");
 }
 function count() {
   const n = pool().length;
@@ -190,24 +198,25 @@ $("own").oninput = () => { S.own = $("own").value; save("charades-set", S); coun
 $("start").onclick = () => newGame();
 $("resume").onclick = () => { if (pool().length) ready(); };
 function newGame() {
-  G = { teams: S.teams, secs: S.secs, rounds: S.teams === 1 ? 0 : S.rounds, score: Array(S.teams).fill(0), turn: 0 };
+  G = { mode: S.mode, goal: S.goal, ms: Array(S.teams).fill(0), best: 0, teams: S.teams, secs: S.mode === "goal" ? 0 : S.secs, rounds: S.teams === 1 ? 0 : S.rounds, score: Array(S.teams).fill(0), turn: 0 };
   ready();
 }
 
 /* ---- 換人 ---- */
+const fmt = ms => { const t = Math.round(ms / 100), m = Math.floor(t / 600), x = ((t % 600) / 10).toFixed(1); return m ? `${m} 分 ${x} 秒` : `${x} 秒`; };
 const NAMES = ["紅隊", "藍隊", "綠隊", "黃隊"];
 function scores(el, on) {
   el.hidden = G.teams === 1;
   el.replaceChildren(...G.score.map((n, i) => {
     const li = document.createElement("li"); if (i === on) li.className = "on";
-    li.innerHTML = `<span>${NAMES[i]}</span><span>${n} 分</span>`; return li;
+    li.innerHTML = `<span>${NAMES[i]}</span><span>${G.mode === "goal" ? `${n} 題，${fmt(G.ms[i])}` : n + " 分"}</span>`; return li;
   }));
 }
 function ready() {
   save("charades-game", G);
   const t = G.turn % G.teams;
   $("rdTeam").textContent = G.teams === 1 ? "下一位" : NAMES[t];
-  $("rdInfo").textContent = G.teams === 1 ? `目前一共答對 ${G.score[0]} 題` : `第 ${Math.floor(G.turn / G.teams) + 1} 次上場，共 ${G.rounds} 次`;
+  $("rdInfo").textContent = G.teams === 1 ? (G.mode === "goal" ? `答對 ${G.goal} 題` + (G.best ? `，目前最快 ${fmt(G.best)}` : "") : `目前一共答對 ${G.score[0]} 題`) : `第 ${Math.floor(G.turn / G.teams) + 1} 次上場，共 ${G.rounds} 次`;
   scores($("rdScores"), t); show("ready");
 }
 $("rdQuit").onclick = () => { if (G.teams > 1 && G.turn) final(); else home(); };
@@ -243,12 +252,12 @@ function tick3() {
 function go() {
   T.phase = "on"; beep(880, .3);
   $("skip").disabled = $("hit").disabled = false; $("stop").textContent = "提早結束";
-  T.end = G.secs ? Date.now() + G.secs * 1000 : 0; T.last = -1;
+  T.end = G.secs ? Date.now() + G.secs * 1000 : 0; T.last = -1; T.t0 = Date.now();
   next(); clock(); T.timer = setInterval(clock, 100);
 }
 function clock() {
   if (!T || T.phase !== "on") return;
-  if (!T.end) { $("clock").textContent = ""; return; }
+  if (!T.end) { const s = Math.floor((Date.now() - T.t0) / 1000); $("clock").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); return; }
   const s = Math.max(0, Math.ceil((T.end - Date.now()) / 1000));
   if (s !== T.last) {
     T.last = s; $("clock").textContent = s; $("play").classList.toggle("hurry", s <= 10);
@@ -260,13 +269,15 @@ function next() {
   const q = draw(); T.list.push(q);
   $("cat").textContent = q.c; $("word").textContent = q.w;
   $("word").style.fontSize = `min(96px, ${Math.floor(92 / Math.max(2, Math.min(q.w.length, 5)))}cqw)`;   // 5 個字以內一行，再長就換行
-  $("hits").textContent = `答對 ${T.list.filter(x => x.ok).length}`;
+  const n = T.list.filter(x => x.ok).length;
+  $("hits").textContent = G.mode === "goal" ? `答對 ${n} / ${G.goal}` : `答對 ${n}`;
 }
 function answer(ok) {
   if (!T || T.phase !== "on" || Date.now() < T.busy) return;
   T.busy = Date.now() + 350;                          // 擋連點，免得一次跳兩題
   T.list[T.list.length - 1].ok = ok;
   ok ? (beep(784, .1), beep(1046, .16, .09)) : beep(300, .1);
+  if (G.mode === "goal" && T.list.filter(x => x.ok).length >= G.goal) { beep(1318, .35, .2); return finish(); }
   next();
 }
 $("hit").onclick = () => answer(true);
@@ -275,13 +286,14 @@ $("stop").onclick = () => {
   if (!T) return;
   if (T.phase === "count") { clearTimeout(T.timer); T = null; awake(false); ready(); } else finish();
 };
-function finish() { clearInterval(T.timer); T.phase = "done"; awake(false); result(); T.shown = Date.now(); }
+function finish() { clearInterval(T.timer); T.ms = Date.now() - T.t0; T.phase = "done"; awake(false); result(); T.shown = Date.now(); }
 
 /* ---- 結算 ---- */
 function result() {
   const n = T.list.filter(x => x.ok).length, t = G.turn % G.teams;
-  $("rsTeam").textContent = G.teams === 1 ? "這次答對" : NAMES[t] + "這次答對";
-  $("rsCount").textContent = n + " 題";
+  const goal = G.mode === "goal", who = G.teams === 1 ? "" : NAMES[t];
+  $("rsTeam").textContent = goal ? `${who}答對 ${n} 題，花了` : who + "這次答對";
+  $("rsCount").textContent = goal ? fmt(T.ms) : n + " 題";
   $("rsWords").replaceChildren(...T.list.map(x => {
     const b = document.createElement("button"), a = document.createElement("span"), c = document.createElement("span");
     a.textContent = x.w; c.textContent = x.ok ? "答對" : "沒答對"; b.append(a, c);
@@ -293,11 +305,14 @@ function result() {
 }
 $("rsNext").onclick = () => {
   if (!T || Date.now() - T.shown < 600) return;
-  G.score[G.turn % G.teams] += T.list.filter(x => x.ok).length; G.turn++; T = null;
+  const n = T.list.filter(x => x.ok).length, i = G.turn % G.teams;
+  G.score[i] += n; G.ms[i] += T.ms; G.turn++;
+  if (n >= G.goal && (!G.best || T.ms < G.best)) G.best = T.ms; T = null;
   if (G.rounds && G.turn >= G.rounds * G.teams) final(); else ready();
 };
 function final() {
-  const m = Math.max(...G.score), w = G.score.flatMap((n, i) => n === m ? [i] : []);
+  // 先比答對題數；固定題數時題數一樣就比誰總時間短
+  const v = G.score.map((n, i) => n * 1e9 - (G.mode === "goal" ? G.ms[i] : 0)), m = Math.max(...v), w = v.flatMap((n, i) => n === m ? [i] : []);
   $("fnTeam").textContent = w.length > 1 ? "平手" : NAMES[w[0]] + "贏了";
   scores($("fnScores"), w.length > 1 ? -1 : w[0]); save("charades-game", null); show("final");
 }
