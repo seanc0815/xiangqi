@@ -54,6 +54,8 @@
   #play.hurry #clock { color: var(--accent); }
   #card { background: var(--panel); border: 1px solid var(--rule); border-radius: 22px; display: grid; place-content: center; justify-items: center; text-align: center; gap: 14px; padding: 18px; min-height: 0; overflow: hidden; container-type: inline-size; }
   #word { font-weight: 900; line-height: 1.2; text-wrap: balance; }
+  #sub { font-size: clamp(22px, 8cqw, 34px); font-weight: 500; line-height: 1.25; text-wrap: balance; }
+  #play .big small { display: block; font-size: 14px; font-weight: 500; line-height: 1.2; }
   #play .big { min-height: 84px; font-size: 22px; }
   #play .row { grid-template-columns: 1fr 1.6fr; }
   #play .big:disabled { opacity: .45; }
@@ -73,10 +75,11 @@
   <section id="goalBox"><h2>題數</h2><div class="seg" id="goal"></div></section>
   <section id="secBox"><h2>每次時間</h2><div class="seg" id="secs"></div></section>
   <section><h2>題目 <button class="link" id="all"></button></h2><div class="chips" id="cats"></div></section>
+  <section><h2>語言</h2><div class="seg" id="lang"></div></section>
   <section><h2>隊伍</h2><div class="seg" id="teams"></div></section>
   <section id="roundBox"><h2>每隊上場</h2><div class="seg" id="rounds"></div></section>
   <details id="ownBox"><summary>加入自己的題目</summary>
-    <textarea id="own" aria-label="自己的題目" placeholder="一行一題，例如朋友的名字、只有你們懂的梗"></textarea></details>
+    <textarea id="own" aria-label="自己的題目" placeholder="一行一題。想加英文就寫成：彈吉他 = playing guitar"></textarea></details>
   <div><button class="big go" id="start">開始</button><p class="muted" id="left" style="text-align:center;margin-top:8px"></p></div>
 </main>
 
@@ -91,7 +94,7 @@
 
 <main id="play" hidden>
   <div class="hud"><span id="hits"></span><span id="clock" role="timer"></span><span><button class="link" id="stop"></button></span></div>
-  <div id="card"><div class="muted" id="cat"></div><div id="word" aria-live="polite"></div></div>
+  <div id="card"><div class="muted" id="cat"></div><div id="word" aria-live="polite"></div><div id="sub" lang="en" hidden></div></div>
   <div class="row"><button class="big" id="skip">跳過</button><button class="big go" id="hit">答對</button></div>
 </main>
 
@@ -121,13 +124,32 @@ const BANK = {
   "電玩": "超級瑪利歐 薩爾達傳說 寶可夢 俄羅斯方塊 貪食蛇 小精靈 憤怒鳥 水果忍者 神廟逃亡 糖果傳奇 植物大戰殭屍 當個創世神 動物森友會 健身環大冒險 跳舞機 太鼓達人 快打旋風 鐵拳 音速小子 洛克人 星之卡比 瑪利歐賽車 任天堂明星大亂鬥 英雄聯盟 傳說對決 特戰英豪 Apex 絕地求生 虹彩六號 俠盜獵車手 魔物獵人 艾爾登法環 惡靈古堡 楓之谷 跑跑卡丁車 爆爆王 世紀帝國 模擬市民 太空狼人殺 糖豆人 節奏光劍 拆炸彈 狙擊 丟閃光彈 丟煙霧彈 撿補包 換彈匣 復活隊友 跳傘落地 躲草叢 打王 抽卡 抽到SSR 歐皇 斷線 延遲爆高 隊友掛機 鍵盤壞掉 摔手把 開寶箱 躲毒圈 盾牌擋子彈 蹲下偷襲 二段跳",
   "成語（難）": "守株待兔 畫蛇添足 對牛彈琴 井底之蛙 狐假虎威 騎虎難下 虎頭蛇尾 雞飛狗跳 雞犬不寧 狗急跳牆 貓哭耗子 亡羊補牢 殺雞儆猴 打草驚蛇 引狼入室 龍飛鳳舞 馬到成功 走馬看花 懸崖勒馬 一石二鳥 如魚得水 混水摸魚 掩耳盜鈴 刻舟求劍 拔苗助長 自相矛盾 愚公移山 臥薪嘗膽 破釜沉舟 四面楚歌 三顧茅廬 草船借箭 負荊請罪 聞雞起舞 鑿壁偷光 懸梁刺股 杯弓蛇影 望梅止渴 畫餅充飢 飲水思源 囫圇吞棗 狼吞虎嚥 垂涎三尺 津津有味 捧腹大笑 眉開眼笑 破涕為笑 哭笑不得 目瞪口呆 張牙舞爪 手忙腳亂 手舞足蹈 抓耳撓腮 搖頭晃腦 垂頭喪氣 怒髮衝冠 咬牙切齒 面紅耳赤 汗流浹背 氣喘如牛 健步如飛 東張西望 左顧右盼 瞻前顧後 躡手躡腳 偷雞摸狗 小心翼翼 呼風喚雨 雷聲大雨點小 翻山越嶺 披星戴月 七上八下 五體投地 三頭六臂 頂天立地 一手遮天 一刀兩斷 一箭雙鵰 百發百中 開門見山 閉門造車 落井下石 雪中送炭 錦上添花 火上加油 隔牆有耳 隔岸觀火 飛蛾撲火 坐井觀天 金雞獨立 魂飛魄散"
 };
-for (const k in BANK) BANK[k] = [...new Set(BANK[k].split(" "))];
+// 英文：跟上面同一類、同樣順序，用 | 隔開（加題目時兩邊都要加）
+const EN_BANK = {
+  "動作": "brushing teeth|washing hair|blow-drying hair|shaving|putting on makeup|tying shoelaces|changing a light bulb|mopping the floor|hanging laundry|folding a blanket|ironing clothes|washing dishes|chopping onions|frying an egg|wrapping dumplings|rolling out dough|feeding a baby|changing a diaper|putting a child to sleep|walking the dog|scooping goldfish|playing a claw machine|taking a selfie|scrolling on your phone|sneezing|yawning|sleepwalking|snoring|can't fall asleep|sleeping through the alarm|running for the bus|squeezing onto the metro|can't find your keys|forgetting your wallet|stepping in dog poop|stepping on LEGO|stubbing your toe|getting bitten by a mosquito|hitting a cockroach|watching a horror movie|riding a roller coaster|walking a tightrope|tug of war|flying a kite|setting off firecrackers|pitching a tent|having a barbecue|fishing|climbing a tree|climbing over a wall|peeking at someone's phone|proposing marriage|arguing|breaking up|crying while eating|opening a present|blowing out candles|weighing yourself|getting blood drawn|going to the dentist|swallowing a pill|putting in eye drops|parking a car|changing a tire|filling up with gas|giving someone a scooter ride|umbrella flipped by the wind|wearing jeans that are too tight|eating something very spicy|eating something very sour|burning your tongue|a stone in your shoe|farting in an elevator|caught sleeping in class|cheating on a test|carrying a watermelon|doing a handstand|push-ups|sit-ups|jumping rope|hula hoop",
+  "動物": "monkey|elephant|giraffe|penguin|kangaroo|koala|panda|lion|tiger|rabbit|turtle|frog|crocodile|snake|eagle|owl|peacock|rooster|duck|swan|flamingo|woodpecker|bat|butterfly|bee|mosquito|spider|ant|caterpillar|snail|crab|lobster|octopus|jellyfish|shark|dolphin|whale|sea lion|starfish|pufferfish|horse|cow|sheep|pig|dog|cat|hamster|squirrel|hedgehog|camel|rhinoceros|hippopotamus|zebra|gorilla|sloth|fox|raccoon|otter|polar bear|dinosaur|chameleon|praying mantis|cockroach|earthworm|scorpion|firefly|anteater|armadillo|capybara|ostrich",
+  "職業": "doctor|nurse|dentist|teacher|police officer|firefighter|chef|waiter|hairdresser|driver|pilot|flight attendant|farmer|fisherman|photographer|painter|singer|conductor|pianist|drummer|DJ|dancer|model|actor|film director|magician|clown|judge|lawyer|reporter|news anchor|mail carrier|delivery driver|engineer|plumber and electrician|carpenter|cleaner|security guard|mover|astronaut|scientist|detective|thief|spy|ninja|pirate|cowboy|king|zombie|vampire|Santa Claus|mermaid|boxer|referee|sumo wrestler|ballet dancer|bartender|barista|massage therapist|tattoo artist|fortune teller|spirit medium|wizard|lifeguard|scuba diver|animal trainer|live streamer|game streamer|esports player|traffic police|cashier|gas station attendant|real estate agent|YouTuber",
+  "運動": "basketball|soccer|baseball|volleyball|tennis|badminton|table tennis|golf|bowling|pool|dodgeball|rugby|field hockey|ice hockey|softball|swimming|backstroke|breaststroke|butterfly stroke|diving|synchronized swimming|surfing|scuba diving|rowing|canoeing|windsurfing|water skiing|skiing|skateboarding|inline skating|ice skating|figure skating|curling|weightlifting|gymnastics|rings|pommel horse|vault|box jump|high jump|long jump|pole vault|hurdles|shot put|javelin|discus|hammer throw|marathon|relay race|archery|shooting|fencing|boxing|judo|taekwondo|karate|wrestling|sumo|tai chi|yoga|rock climbing|bungee jumping|skydiving|horse riding|bullfighting|car racing|frisbee|darts|cheerleading|street dance|pole dancing|bodybuilding contest",
+  "日常物品": "umbrella|toothbrush|hair dryer|scissors|stapler|eraser|pencil case|calculator|mouse|keyboard|headphones|microphone|camera|binoculars|microscope|magnifying glass|flashlight|lighter|candle|alarm clock|watch|glasses|contact lenses|hat|scarf|gloves|socks|high heels|slippers|necktie|belt|backpack|suitcase|key|wallet|refrigerator|microwave|rice cooker|oven|blender|washing machine|vacuum cleaner|electric fan|air conditioner|TV remote|toilet|toilet paper|shower head|bathtub|mirror|comb|lipstick|perfume|nail clippers|cotton swab|thermometer|face mask|wheelchair|crutches|stroller|shopping cart|bicycle|scooter|elevator|escalator|vending machine|ATM|bottle opener|thermos|chopsticks|frying pan|kitchen knife|broom|toilet plunger|electric fly swatter|bug zapper|spring mattress|rocking chair|hammock|balloon|yo-yo|Rubik's Cube|LEGO|dice|playing cards|guitar|violin|trumpet|hammer|screwdriver|power drill|saw|ladder|fire extinguisher|parachute",
+  "食物": "bubble tea|hot pot|steak|hamburger|French fries|pizza|hot dog|sushi|ramen|spaghetti|beef noodle soup|soup dumplings|boiled dumplings|sticky rice dumpling|mooncake|sweet rice balls|New Year rice cake|stinky tofu|oyster omelet|fried chicken cutlet|popcorn chicken|braised pork rice|scallion pancake|pork belly bun|candied fruit stick|cotton candy|popcorn|ice cream|shaved ice|pudding|cake|donut|pancakes|chocolate|chewing gum|lollipop|potato chips|instant noodles|tea egg|fried egg|roasted sweet potato|corn|banana|watermelon|pineapple|durian|coconut|grapes|lemon|kiwi|dragon fruit|mango|sugarcane|chili pepper|onion|garlic|cilantro|bitter melon|pumpkin|broccoli|crab|lobster|oyster|roast suckling pig|Peking duck|spring roll|grilled skewers|oden|takoyaki|natto|toast|sandwich|croissant|egg tart|grass jelly|tofu pudding|coffee|beer|red wine",
+  "電影動漫": "Titanic|Harry Potter|Spider-Man|Batman|Superman|Iron Man|Thor|The Hulk|Captain America|Black Panther|Star Wars|Jurassic Park|King Kong|Godzilla|Transformers|The Lord of the Rings|Pirates of the Caribbean|The Matrix|Mission: Impossible|Die Hard|Top Gun|Fast & Furious|The Conjuring|Ring|Train to Busan|Parasite|Squid Game|Ip Man|Kung Fu Hustle|Shaolin Soccer|Cape No. 7|Crouching Tiger, Hidden Dragon|Frozen|The Lion King|Aladdin|The Little Mermaid|Sleeping Beauty|Snow White|Cinderella|Beauty and the Beast|Pinocchio|Dumbo|Toy Story|Finding Nemo|WALL-E|Up|Ratatouille|Minions|Kung Fu Panda|Shrek|How to Train Your Dragon|SpongeBob SquarePants|Tom and Jerry|Doraemon|Chibi Maruko-chan|Crayon Shin-chan|Detective Conan|Pikachu|Dragon Ball|One Piece|Naruto|Slam Dunk|Demon Slayer|Attack on Titan|Jujutsu Kaisen|Hunter x Hunter|Death Note|Sailor Moon|Cardcaptor Sakura|Haikyu!!|Spy x Family|Chainsaw Man|My Hero Academia|One-Punch Man|My Neighbor Totoro|Spirited Away|Howl's Moving Castle|Your Name",
+  "台灣生活": "chasing the garbage truck|checking your phone at a red light|lining up for fried chicken|collecting store stickers|heating up a lunch box|picking up a package|caught in the rain on a scooter|putting on a raincoat|looking for a parking spot|two-stage left turn|eating instant noodles in a typhoon|checking for a typhoon day off|feeling an earthquake|praying at a temple|throwing moon blocks|drawing a fortune stick|burning joss paper|Mazu pilgrimage|crawling under Mazu's palanquin|Eight Generals temple dancers|dragon and lion dance|releasing a sky lantern|racing to offer the first incense|giving red envelopes|playing mahjong|scratch-off lottery ticket|checking receipt lottery numbers|night market balloon shooting|night market ring toss|haggling at the night market|singing karaoke|fighting over the microphone|taking banquet leftovers home|going to a wedding banquet|bouquet toss|wedding night pranks|soaking in a hot spring|all-you-can-eat|ordering tea: no ice, less sugar|straw won't pierce the cup|standing on a packed high-speed train|giving up your seat|missing your stop|losing balance on the bus|flag-raising ceremony|national anthem|napping at your desk|school cleaning time|morning exercises|class relay race|taking a driving test|military service|goose-stepping|folding an army blanket|standing night guard|voting|police checkpoint|breathalyzer test|getting a traffic ticket|scooter won't start|car breakdown|grandma piling food on your plate|asked when you're getting married|hiding from relatives|panic-buying toilet paper|fighting for concert tickets|cram school|staying up late to finish a report|giving a presentation|nobody wants you in their group|scolded for being late|pretending to work when the boss comes|clocking out|dancing in the square|playing Chinese chess in the park|flea market|self-service laundry|herbal pork rib soup|tomb sweeping|barbecue and mooncakes",
+  "電玩": "Super Mario|The Legend of Zelda|Pokémon|Tetris|Snake|Pac-Man|Angry Birds|Fruit Ninja|Temple Run|Candy Crush|Plants vs. Zombies|Minecraft|Animal Crossing|Ring Fit Adventure|dance machine|Taiko no Tatsujin|Street Fighter|Tekken|Sonic|Mega Man|Kirby|Mario Kart|Super Smash Bros.|League of Legends|Arena of Valor|VALORANT|Apex Legends|PUBG|Rainbow Six|Grand Theft Auto|Monster Hunter|Elden Ring|Resident Evil|MapleStory|KartRider|Crazy Arcade|Age of Empires|SimCity|Among Us|Fall Guys|Beat Saber|defusing a bomb|sniping|throwing a flashbang|throwing a smoke grenade|picking up a medkit|reloading|reviving a teammate|parachuting in|hiding in the bushes|fighting a boss|gacha pull|pulling an SSR|super lucky player|disconnected|lagging badly|AFK teammate|broken keyboard|smashing the controller|opening a loot box|running from the zone|blocking bullets with a shield|crouching for a sneak attack|double jump",
+  "成語（難）": "waiting by a stump for a hare|drawing legs on a snake|playing the lute to a cow|a frog in a well|a fox borrowing a tiger's power|riding a tiger, can't get off|strong start, weak finish|total chaos|no peace for anyone|a desperate dog jumps the wall|crocodile tears|fixing the fence after losing sheep|killing a chicken to scare the monkey|beating the grass and alerting the snake|inviting the wolf in|lively, flowing handwriting|instant success|a hasty glance|pulling back from the brink|two birds with one stone|like a fish in water|slacking off in the crowd|fooling only yourself|marking the boat to find the sword|pulling up seedlings to help them grow|contradicting yourself|the old man who moved mountains|enduring hardship for revenge|burning your boats|surrounded by enemies|three visits to the thatched cottage|borrowing arrows with straw boats|offering a humble apology|rising at cockcrow to train|stealing light through a wall|studying through pain and exhaustion|mistaking a bow's shadow for a snake|imagining plums to quench thirst|drawing a cake to ease hunger|remembering where your water comes from|swallowing a date whole|wolfing down food|mouth-watering|eating with great relish|laughing until your belly hurts|beaming with joy|tears turning into a smile|not knowing whether to laugh or cry|jaw-dropping shock|baring fangs and claws|in a frantic rush|dancing with joy|scratching your head anxiously|wagging your head proudly|hanging your head in defeat|hair-raising fury|gritting your teeth|red in the face|dripping with sweat|panting like an ox|walking as fast as flying|gazing around|glancing left and right|overly hesitant|tiptoeing|sneaking around|being very careful|summoning wind and rain|all thunder, little rain|crossing mountain after mountain|traveling day and night|an anxious, unsettled heart|throwing yourself down in admiration|superhuman powers|standing tall and mighty|hiding the truth with one hand|a clean break|two hawks with one arrow|never missing a shot|getting straight to the point|working behind closed doors|kicking someone when they're down|help in a time of need|icing on the cake|adding fuel to the fire|walls have ears|watching a fire from across the river|a moth to the flame|watching the sky from a well|standing on one leg like a rooster|scared out of your wits"
+};
+const CAT_EN = { "動作": "Actions", "動物": "Animals", "職業": "Jobs", "運動": "Sports", "日常物品": "Objects", "食物": "Food", "電影動漫": "Movies & Anime", "台灣生活": "Life in Taiwan", "電玩": "Video Games", "成語（難）": "Idioms", "自己的題目": "Custom" };
+const EN = new Map();
+for (const k in BANK) {
+  const z = BANK[k].split(" "), e = EN_BANK[k].split("|");
+  z.forEach((w, i) => { if (e[i] && !EN.has(w)) EN.set(w, e[i]); });
+  BANK[k] = [...new Set(z)];
+}
 const OWN = "自己的題目";
 const $ = id => document.getElementById(id);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
-const S = Object.assign({ cats: Object.keys(BANK).filter(k => k !== "成語（難）" && k !== "電玩"), mode: "goal", goal: 10, teams: 1, secs: 60, rounds: 3, own: "" }, load("charades-set", {}));
+const S = Object.assign({ cats: Object.keys(BANK).filter(k => k !== "成語（難）" && k !== "電玩"), mode: "goal", lang: "both", goal: 10, teams: 1, secs: 60, rounds: 3, own: "" }, load("charades-set", {}));
 let used = new Set(load("charades-used", []));       // 出過的題目：全部出完之前不重複，跨場也記得
 let G = load("charades-game", null);                  // {mode,goal,teams,secs,rounds,score[],ms[],best,turn}
 if (G && !G.ms) G = null;                             // 舊版存的
@@ -138,7 +160,10 @@ function show(id) { for (const s of ["setup", "ready", "play", "result", "final"
 /* ---- 題庫 ---- */
 function pool() {
   const m = new Map();
-  for (const w of S.own.split(/\r?\n/).map(x => x.trim()).filter(Boolean)) m.set(w, OWN);
+  for (const x of S.own.split(/\r?\n/)) {              // 可以寫「中文 = English」
+    const [w, e] = x.split(/[=＝]/).map(t => t.trim());
+    if (w) { m.set(w, OWN); if (e) EN.set(w, e); }
+  }
   for (const c of S.cats) for (const w of BANK[c] || []) if (!m.has(w)) m.set(w, c);
   return [...m];
 }
@@ -180,6 +205,7 @@ function setup() {
   $("modeHint").textContent = goal ? "答對設定的題數為止，看花多久。跳過會換一題，不算題數。" : "時間內答對越多越好。";
   $("goalBox").hidden = !goal; $("secBox").hidden = goal;
   seg("goal", [[3, "3 題"], [5, "5 題"], [10, "10 題"], [15, "15 題"], [20, "20 題"]], "goal");
+  seg("lang", [["both", "中文＋English"], ["zh", "只有中文"], ["en", "English only"]], "lang");
   seg("teams", [[1, "不分隊"], [2, "2 隊"], [3, "3 隊"], [4, "4 隊"]], "teams");
   seg("secs", [[60, "60 秒"], [90, "90 秒"], [120, "120 秒"], [0, "不限時"]], "secs");
   seg("rounds", [[1, "1 次"], [3, "3 次"], [5, "5 次"]], "rounds");
@@ -239,7 +265,9 @@ $("rdGo").onclick = () => {
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch {}
   awake(true);
   T = { list: [], n: 3, phase: "count", busy: 0 };
-  $("play").classList.remove("hurry"); $("clock").textContent = ""; $("cat").textContent = ""; $("hits").textContent = "";
+  $("play").classList.remove("hurry"); $("clock").textContent = ""; $("cat").textContent = ""; $("sub").hidden = true; $("hits").textContent = "";
+  for (const [id, z, e] of [["skip", "跳過", "Skip"], ["hit", "答對", "Correct"]])
+    $(id).innerHTML = S.lang === "zh" ? z : S.lang === "en" ? e : `${z}<small>${e}</small>`;
   $("stop").textContent = "取消"; $("skip").disabled = $("hit").disabled = true;
   show("play"); tick3();
 };
@@ -265,10 +293,22 @@ function clock() {
   }
   if (!s) { beep(330, .5); beep(220, .7, .25); navigator.vibrate?.(400); finish(); }
 }
+function words(w) {                                   // [大字, 小字]，照語言設定；沒有英文的題目就只顯示原本的字
+  const e = EN.get(w) || "";
+  if (S.lang === "en") return [e || w, ""];
+  return [w, S.lang === "both" && e.toLowerCase() !== w.toLowerCase() ? e : ""];
+}
+function face(q) {
+  const [a, b] = words(q.w), latin = !/[\u3040-\u9fff]/.test(a), el = $("word");
+  $("cat").textContent = S.lang === "zh" ? q.c : S.lang === "en" ? CAT_EN[q.c] : `${q.c} ${CAT_EN[q.c]}`;
+  el.textContent = a; $("sub").textContent = b; $("sub").hidden = !b;
+  // 中文：5 個字以內一行，再長就換行；英文：照最長的單字決定大小
+  const n = latin ? Math.max(5, ...a.split(/\s+/).map(x => x.length)) * .62 : Math.max(2, Math.min(a.length, 5));
+  el.style.fontSize = `min(${latin ? 72 : 96}px, ${Math.floor(92 / n)}cqw)`;
+}
 function next() {
   const q = draw(); T.list.push(q);
-  $("cat").textContent = q.c; $("word").textContent = q.w;
-  $("word").style.fontSize = `min(96px, ${Math.floor(92 / Math.max(2, Math.min(q.w.length, 5)))}cqw)`;   // 5 個字以內一行，再長就換行
+  face(q);
   const n = T.list.filter(x => x.ok).length;
   $("hits").textContent = G.mode === "goal" ? `答對 ${n} / ${G.goal}` : `答對 ${n}`;
 }
@@ -296,7 +336,7 @@ function result() {
   $("rsCount").textContent = goal ? fmt(T.ms) : n + " 題";
   $("rsWords").replaceChildren(...T.list.map(x => {
     const b = document.createElement("button"), a = document.createElement("span"), c = document.createElement("span");
-    a.textContent = x.w; c.textContent = x.ok ? "答對" : "沒答對"; b.append(a, c);
+    a.textContent = words(x.w).filter(Boolean).join(" "); c.textContent = x.ok ? "答對" : "沒答對"; b.append(a, c);
     b.setAttribute("aria-pressed", x.ok);
     b.onclick = () => { if (Date.now() - T.shown < 600) return; x.ok = !x.ok; result(); }; return b;   // 時間到的瞬間還在按，不要誤改
   }));
