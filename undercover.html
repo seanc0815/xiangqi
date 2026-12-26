@@ -44,7 +44,7 @@
   .big { width: 100%; min-height: 58px; border-radius: 14px; border: 1px solid var(--rule); background: var(--panel); font-size: 18px; font-weight: 700; padding: 8px 12px; }
   .big.go { background: var(--jade); border-color: var(--jade); color: var(--on-jade); }
   .link { background: none; border: 0; padding: 8px 0; color: var(--jade); font-size: 15px; font-weight: 500; }
-  .who { font-weight: 900; font-size: clamp(40px, 14vw, 68px); line-height: 1.15; overflow-wrap: anywhere; }
+  .who { text-wrap: balance; font-weight: 900; font-size: clamp(38px, 12vw, 64px); line-height: 1.15; overflow-wrap: anywhere; }
   .card { background: var(--panel); border: 1px solid var(--rule); border-radius: 22px; min-height: 44vh; padding: 18px; display: grid; place-content: center; justify-items: center; gap: 12px; container-type: inline-size; }
   .word { font-weight: 900; line-height: 1.2; text-wrap: balance; }
   .sub { font-size: clamp(22px, 8cqw, 34px); font-weight: 500; line-height: 1.25; text-wrap: balance; }
@@ -56,7 +56,10 @@
   .row.bad span:last-child { color: var(--accent); font-weight: 700; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; background: var(--panel); text-align: center; }
   .pair div { padding: 14px 10px; } .pair div + div { border-left: 1px solid var(--rule); }
-  .pair b { display: block; font-size: 22px; font-weight: 900; line-height: 1.3; } .pair small { display: block; font-size: 14px; }
+  .pair b { display: block; font-size: 22px; font-weight: 900; line-height: 1.3; } .pair b + small { display: block; font-size: 15px; }
+  small { font-size: 13px; font-weight: 500; line-height: 1.35; }
+  .big small, p small, .word small, .who small, .link small { display: block; }
+  p small { font-size: 14px; } .who small { font-size: 24px; } .word small { font-size: 24px; } h1 small { font-size: 18px; white-space: nowrap; }
 </style>
 
 <main id="app" class="screen"></main>
@@ -110,7 +113,7 @@ Instagram,Threads,Instagram,Threads|抖音,YouTube Shorts,TikTok,YouTube Shorts|
 `.trim().split(/[|\n]/).map(x => x.split(",")).filter(p => p.length === 4);
 
 const TX = {
-  title: ["誰是臥底", "Undercover"], all: ["← 全部遊戲", "← All games"],
+  title: ["誰是臥底", "Undercover"], all: ["← 全部遊戲", "All games"],
   intro: ["每個人拿到一個詞，臥底的詞跟大家有點不一樣，而且臥底自己也不知道。輪流描述，再投票抓出臥底。", "Everyone gets a word. The undercover's word is slightly different, and even they don't know it. Describe your word in turn, then vote."],
   lang: ["語言", "Language"], players: ["人數", "Players"], uc: ["臥底", "Undercover"], blank: ["白板（沒有詞）", "Blank (no word)"],
   civ: ["平民", "Civilian"], bk: ["白板", "Blank"],
@@ -129,16 +132,26 @@ const TX = {
 };
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-const S = Object.assign({ lang: "zh", n: 6, uc: 1, blank: 0, names: [] }, load("undercover-set", {}));
+const S = Object.assign({ n: 6, uc: 1, blank: 0, names: [] }, load("undercover-set", {}));
+if (S.v !== 2) { S.v = 2; S.lang = "both"; }           // 12-26 Gabi：「要有中英文這樣 跟比手畫腳一樣」→ 預設中英同時
 let G = load("undercover-game", null);               // {pair,ps:[{name,role,on}],stage,i,round,start,last,win}
 let used = new Set(load("undercover-used", []));
-const t = (k, ...a) => TX[k][S.lang === "en" ? 1 : 0].replace(/\{(\d)\}/g, (_, i) => a[i]);
+const TR = new Map();                                 // 中英模式：t() 回傳中文並記下對應的英文，put() 顯示時把英文補在旁邊
+const t = (k, ...a) => {
+  const f = (i, g) => TX[k][i].replace(/\{(\d)\}/g, (_, j) => g(a[j]));
+  if (S.lang === "en") return f(1, x => x);
+  const z = f(0, x => x); if (S.lang === "both") TR.set(z, f(1, x => TR.get(x) || x)); return z;
+};
+function put(e, x) {
+  e.textContent = x; const en = S.lang === "both" && TR.get(x);
+  if (en) { const m = document.createElement("small"); m.lang = "en"; m.textContent = en; e.append(" ", m); }
+}
 const R = n => Math.floor(Math.random() * n);
 const app = document.getElementById("app");
 let lockT = 0;                                        // 換畫面後 0.4 秒內不收點擊，免得連點看到下一個人的詞
 
 function el(tag, cls, text, on) {
-  const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text;
+  const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) put(e, text);
   if (on) e.onclick = ev => { if (Date.now() >= lockT) on(ev); }; return e;
 }
 function page(mid, ...kids) { app.className = "screen" + (mid ? " mid" : ""); app.replaceChildren(...kids.filter(Boolean)); lockT = Date.now() + 400; scrollTo(0, 0); }
@@ -154,7 +167,7 @@ function setup(open) {
   document.title = t("title"); document.documentElement.lang = S.lang === "en" ? "en" : "zh-Hant";
   const top = el("div", "top"), back = el("a", "back", t("all")); back.href = "games.html"; top.append(el("h1", "", t("title")), back);
   const lang = el("section"), seg = el("div", "seg"); lang.append(el("h2", "", t("lang")), seg);
-  for (const [v, x] of [["zh", "中文"], ["en", "English"], ["both", "中文＋English"]]) {
+  for (const [v, x] of [["both", "中文＋English"], ["zh", "只有中文"], ["en", "English only"]]) {
     const b = el("button", "chip", x); b.onclick = () => { S.lang = v; setup(); }; b.setAttribute("aria-pressed", S.lang === v); seg.append(b);
   }
   const step = (label, key, lo, hi) => {
@@ -208,12 +221,12 @@ function talk() {
   let sel = null; kick.disabled = true;
   o.forEach((p, i) => {
     const b = el("button", "row"); b.append(el("span", "", name(p)), el("span", "", i + 1)); b.setAttribute("aria-pressed", "false");
-    b.onclick = () => { sel = p; for (const x of list.children) if (x.tagName === "BUTTON") x.setAttribute("aria-pressed", x === b); kick.disabled = false; kick.textContent = t("out", name(p)); };
+    b.onclick = () => { sel = p; for (const x of list.children) if (x.tagName === "BUTTON") x.setAttribute("aria-pressed", x === b); kick.disabled = false; put(kick, t("out", name(p))); };
     list.append(b);
   });
   G.ps.filter(p => !p.on).forEach(p => { const d = el("div", "row out"); d.append(el("span", "", name(p)), el("span", "", roleName(p.role))); list.append(d); });
   let armed = false;
-  const quit = el("button", "link", t("quit"), () => { if (armed) end("none"); else { armed = true; quit.textContent = t("sure"); } });
+  const quit = el("button", "link", t("quit"), () => { if (armed) end("none"); else { armed = true; put(quit, t("sure")); } });
   const h = el("div"); h.append(el("h1", "", t("round", G.round)));
   page(false, h, el("p", "", t("first", name(o[0]))), el("p", "muted", t("vote")), list, kick, el("button", "big", t("tie"), nextRound), el("button", "link", t("forgot"), forgot), quit);
 }
@@ -253,7 +266,7 @@ function endPage() {
   save("undercover-game", null);
   const pair = el("div", "pair");
   for (const [k, w] of [["civ", G.civ], ["uc", G.uc]]) {
-    const d = el("div"); d.append(el("span", "muted", t(k)), el("b", "", S.lang === "en" ? w.en : w.zh));
+    const d = el("div"); const b = el("b"); b.textContent = S.lang === "en" ? w.en : w.zh; d.append(el("span", "muted", t(k)), b);
     if (S.lang === "both" && w.en.toLowerCase() !== w.zh.toLowerCase()) d.append(el("small", "", w.en)); pair.append(d);
   }
   const list = el("div", "list");
