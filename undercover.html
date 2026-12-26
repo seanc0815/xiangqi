@@ -1,0 +1,270 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="棋盤小館"><meta name="theme-color" content="#131917"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><title>誰是臥底</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+  /* 誰是臥底（2026-12-26，Gabi：「幫我做一個誰是臥底 要有英文版」）：一支手機輪流傳 */
+  :root {
+    --ground: #e7ece4; --panel: #f5f7f2; --ink: #1d2723; --muted: #5d6b64; --rule: #cbd4cb;
+    --jade: #2e7a67; --on-jade: #fff; --jade-soft: rgba(46, 122, 103, .16); --accent: #b0261d; --accent-soft: rgba(176, 38, 29, .12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #131917; --panel: #1b2320; --ink: #e2e9e4; --muted: #95a59d; --rule: #2b3732;
+      --jade: #5fb59d; --on-jade: #0f1a16; --jade-soft: rgba(95, 181, 157, .18); --accent: #ee7468; --accent-soft: rgba(238, 116, 104, .15);
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { background: var(--ground); color: var(--ink); }
+  body { font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; font-size: 16px; line-height: 1.55; margin: 0; -webkit-tap-highlight-color: transparent; }
+  button, input { font: inherit; color: inherit; touch-action: manipulation; }
+  button { cursor: pointer; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+  .screen { max-width: 560px; margin: 0 auto; padding: 22px 16px 32px; display: grid; gap: 20px; }
+  .mid { min-height: 88vh; min-height: 88dvh; align-content: center; text-align: center; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  h1 { font-weight: 900; font-size: 36px; line-height: 1.1; margin: 0; }
+  h2 { font-size: 15px; font-weight: 700; margin: 0 0 8px; }
+  p { margin: 0; } .muted { color: var(--muted); font-size: 14px; }
+  .back { color: var(--muted); text-decoration: none; border: 1px solid var(--rule); border-radius: 99px; padding: 8px 14px; font-size: 14px; white-space: nowrap; }
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; min-height: 44px; }
+  .chip[aria-pressed="true"] { background: var(--jade-soft); border-color: var(--jade); font-weight: 700; }
+  .step { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .step b { font-weight: 700; }
+  .step div { display: flex; align-items: center; gap: 6px; }
+  .step output { min-width: 44px; text-align: center; font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .step button { width: 46px; height: 46px; border-radius: 10px; border: 1px solid var(--rule); background: var(--panel); font-size: 22px; line-height: 1; }
+  button:disabled { opacity: .4; cursor: default; }
+  summary { cursor: pointer; font-weight: 700; font-size: 15px; }
+  .names { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  input { width: 100%; min-width: 0; min-height: 46px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 12px; }
+  .big { width: 100%; min-height: 58px; border-radius: 14px; border: 1px solid var(--rule); background: var(--panel); font-size: 18px; font-weight: 700; padding: 8px 12px; }
+  .big.go { background: var(--jade); border-color: var(--jade); color: var(--on-jade); }
+  .link { background: none; border: 0; padding: 8px 0; color: var(--jade); font-size: 15px; font-weight: 500; }
+  .who { font-weight: 900; font-size: clamp(40px, 14vw, 68px); line-height: 1.15; overflow-wrap: anywhere; }
+  .card { background: var(--panel); border: 1px solid var(--rule); border-radius: 22px; min-height: 44vh; padding: 18px; display: grid; place-content: center; justify-items: center; gap: 12px; container-type: inline-size; }
+  .word { font-weight: 900; line-height: 1.2; text-wrap: balance; }
+  .sub { font-size: clamp(22px, 8cqw, 34px); font-weight: 500; line-height: 1.25; text-wrap: balance; }
+  .list { display: grid; gap: 8px; text-align: left; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--rule); background: var(--panel); text-align: left; overflow-wrap: anywhere; }
+  .row span:last-child { color: var(--muted); font-size: 14px; white-space: nowrap; }
+  .row[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+  .row.out { background: none; color: var(--muted); } .row.out span:first-child { text-decoration: line-through; }
+  .row.bad span:last-child { color: var(--accent); font-weight: 700; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--rule); border-radius: 14px; overflow: hidden; background: var(--panel); text-align: center; }
+  .pair div { padding: 14px 10px; } .pair div + div { border-left: 1px solid var(--rule); }
+  .pair b { display: block; font-size: 22px; font-weight: 900; line-height: 1.3; } .pair small { display: block; font-size: 14px; }
+</style>
+
+<main id="app" class="screen"></main>
+
+<script>
+// 每組：中文A,中文B,英文A,英文B（同一組要夠像才好玩；兩個英文也不能一樣）
+const PAIRS = `
+珍珠奶茶,奶茶,bubble tea,milk tea|可樂,雪碧,Coke,Sprite|咖啡,茶,coffee,tea|啤酒,紅酒,beer,red wine|豆漿,牛奶,soy milk,milk
+漢堡,三明治,hamburger,sandwich|薯條,洋芋片,French fries,potato chips|披薩,蔥油餅,pizza,scallion pancake|水餃,小籠包,dumplings,soup dumplings|拉麵,牛肉麵,ramen,beef noodle soup
+泡麵,義大利麵,instant noodles,spaghetti|壽司,飯糰,sushi,rice ball|火鍋,麻辣燙,hot pot,spicy soup|牛排,豬排,steak,pork chop|炸雞,烤雞,fried chicken,roast chicken
+蛋糕,麵包,cake,bread|冰淇淋,剉冰,ice cream,shaved ice|布丁,果凍,pudding,jelly|巧克力,糖果,chocolate,candy|甜甜圈,貝果,donut,bagel
+鬆餅,可麗餅,waffle,crepe|棉花糖,爆米花,cotton candy,popcorn|月餅,鳳梨酥,mooncake,pineapple cake|荷包蛋,水煮蛋,fried egg,boiled egg|番茄醬,辣椒醬,ketchup,hot sauce
+蘋果,梨子,apple,pear|橘子,柳丁,tangerine,orange|西瓜,哈密瓜,watermelon,melon|草莓,櫻桃,strawberry,cherry|香蕉,芒果,banana,mango
+檸檬,萊姆,lemon,lime|葡萄,藍莓,grapes,blueberries|洋蔥,大蒜,onion,garlic|地瓜,馬鈴薯,sweet potato,potato|花椰菜,高麗菜,broccoli,cabbage
+鹽,糖,salt,sugar|口香糖,薄荷糖,chewing gum,mints|早餐,宵夜,breakfast,late-night snack|吃到飽,夜市,all-you-can-eat,night market|星巴克,麥當勞,Starbucks,McDonald's
+貓,狗,cat,dog|老虎,獅子,tiger,lion|馬,驢子,horse,donkey|兔子,倉鼠,rabbit,hamster|海豚,鯊魚,dolphin,shark
+章魚,魷魚,octopus,squid|蝴蝶,飛蛾,butterfly,moth|蜜蜂,蒼蠅,bee,fly|蚊子,蟑螂,mosquito,cockroach|企鵝,北極熊,penguin,polar bear
+烏龜,蝸牛,turtle,snail|青蛙,蟾蜍,frog,toad|老鷹,貓頭鷹,eagle,owl|雞,鴨子,chicken,duck|螃蟹,龍蝦,crab,lobster
+大象,犀牛,elephant,rhino|猴子,大猩猩,monkey,gorilla|貓熊,無尾熊,panda,koala|狼,狐狸,wolf,fox|恐龍,龍,dinosaur,dragon
+籃球,排球,basketball,volleyball|棒球,壘球,baseball,softball|羽球,網球,badminton,tennis|桌球,撞球,table tennis,pool|足球,橄欖球,soccer,rugby
+游泳,潛水,swimming,diving|滑雪,滑冰,skiing,ice skating|滑板,直排輪,skateboard,roller skates|拳擊,摔角,boxing,wrestling|瑜伽,體操,yoga,gymnastics
+跑步,健走,running,hiking|騎腳踏車,騎機車,riding a bike,riding a scooter|高空彈跳,跳傘,bungee jumping,skydiving|釣魚,露營,fishing,camping|舉重,伏地挺身,weightlifting,push-ups
+醫生,護理師,doctor,nurse|老師,教授,teacher,professor|警察,保全,police officer,security guard|律師,法官,lawyer,judge|廚師,服務生,chef,waiter
+歌手,演員,singer,actor|魔術師,小丑,magician,clown|機長,空服員,pilot,flight attendant|計程車司機,公車司機,taxi driver,bus driver|記者,主播,reporter,news anchor
+畫家,攝影師,painter,photographer|外送員,郵差,delivery driver,mail carrier|海盜,忍者,pirate,ninja|國王,總統,king,president|殭屍,吸血鬼,zombie,vampire
+YouTuber,直播主,YouTuber,live streamer|理髮師,化妝師,barber,makeup artist|偵探,間諜,detective,spy|老闆,主管,boss,manager|同學,同事,classmate,coworker
+男朋友,老公,boyfriend,husband|女朋友,老婆,girlfriend,wife|初戀,暗戀,first love,secret crush|前任,曖昧對象,ex,crush|雙胞胎,兄弟姐妹,twins,siblings
+牙刷,梳子,toothbrush,comb|牙膏,洗面乳,toothpaste,face wash|洗髮精,沐浴乳,shampoo,body wash|毛巾,浴巾,hand towel,bath towel|衛生紙,濕紙巾,toilet paper,wet wipes
+雨傘,雨衣,umbrella,raincoat|眼鏡,隱形眼鏡,glasses,contact lenses|帽子,安全帽,hat,helmet|手套,襪子,gloves,socks|拖鞋,涼鞋,slippers,sandals
+高跟鞋,靴子,high heels,boots|裙子,洋裝,skirt,dress|外套,毛衣,jacket,sweater|牛仔褲,運動褲,jeans,sweatpants|項鍊,手鍊,necklace,bracelet
+口紅,護唇膏,lipstick,lip balm|香水,止汗劑,perfume,deodorant|手錶,鬧鐘,watch,alarm clock|錢包,背包,wallet,backpack|鑰匙,門禁卡,key,key card
+枕頭,抱枕,pillow,cushion|棉被,毛毯,quilt,blanket|沙發,椅子,sofa,chair|冰箱,冷氣,refrigerator,air conditioner|電風扇,吹風機,electric fan,hair dryer
+微波爐,烤箱,microwave,oven|洗衣機,烘衣機,washing machine,dryer|掃把,拖把,broom,mop|吸塵器,掃地機器人,vacuum cleaner,robot vacuum|筷子,湯匙,chopsticks,spoon
+叉子,刀子,fork,knife|杯子,碗,cup,bowl|鉛筆,原子筆,pencil,pen|橡皮擦,修正帶,eraser,correction tape|剪刀,美工刀,scissors,box cutter
+膠帶,膠水,tape,glue|蠟燭,手電筒,candle,flashlight|鏡子,玻璃,mirror,glass|手機,平板,phone,tablet|電腦,筆電,desktop computer,laptop
+滑鼠,鍵盤,mouse,keyboard|耳機,喇叭,headphones,speaker|相機,監視器,camera,security camera|充電線,行動電源,charging cable,power bank|電視,投影機,TV,projector
+Instagram,Threads,Instagram,Threads|抖音,YouTube Shorts,TikTok,YouTube Shorts|LINE,Discord,LINE,Discord|Netflix,電影院,Netflix,movie theater|ChatGPT,Google,ChatGPT,Google
+捷運,火車,metro,train|高鐵,飛機,high-speed rail,airplane|直升機,熱氣球,helicopter,hot air balloon|公車,計程車,bus,taxi|救護車,消防車,ambulance,fire truck
+船,潛水艇,ship,submarine|電梯,手扶梯,elevator,escalator|學校,補習班,school,cram school|圖書館,書店,library,bookstore|醫院,診所,hospital,clinic
+便利商店,超市,convenience store,supermarket|百貨公司,夜市,department store,night market|飯店,民宿,hotel,guesthouse|KTV,演唱會,karaoke,concert|酒吧,夜店,bar,nightclub
+遊樂園,動物園,amusement park,zoo|海邊,游泳池,beach,swimming pool|雲霄飛車,自由落體,roller coaster,drop tower|溫泉,三溫暖,hot spring,sauna|廟,教堂,temple,church
+太陽,月亮,sun,moon|星星,煙火,stars,fireworks|雪,冰雹,snow,hail|颱風,龍捲風,typhoon,tornado|地震,海嘯,earthquake,tsunami
+彩虹,極光,rainbow,aurora|山,森林,mountain,forest|沙漠,沙灘,desert,sandy beach|玫瑰,向日葵,rose,sunflower|夏天,春天,summer,spring
+聖誕節,跨年,Christmas,New Year's Eve|情人節,結婚紀念日,Valentine's Day,wedding anniversary|生日,畢業典禮,birthday,graduation|萬聖節,中元節,Halloween,Ghost Festival|紅包,禮物,red envelope,gift
+結婚,訂婚,getting married,getting engaged|吵架,冷戰,arguing,silent treatment|考試,面試,exam,job interview|遲到,請假,being late,taking a day off|熬夜,失眠,staying up late,insomnia
+刮刮樂,大樂透,scratch-off ticket,lottery|麻將,撲克牌,mahjong,poker|象棋,西洋棋,Chinese chess,chess|密室逃脫,鬼屋,escape room,haunted house|夾娃娃機,扭蛋機,claw machine,capsule toy machine
+吉他,烏克麗麗,guitar,ukulele|鋼琴,電子琴,piano,electronic keyboard|小提琴,大提琴,violin,cello|鼓,鈴鼓,drums,tambourine|唱歌,饒舌,singing,rapping
+蜘蛛人,蝙蝠俠,Spider-Man,Batman|超人,鋼鐵人,Superman,Iron Man|哈利波特,魔戒,Harry Potter,The Lord of the Rings|白雪公主,灰姑娘,Snow White,Cinderella|木乃伊,科學怪人,mummy,Frankenstein
+哆啦A夢,皮卡丘,Doraemon,Pikachu|航海王,火影忍者,One Piece,Naruto|鬼滅之刃,咒術迴戰,Demon Slayer,Jujutsu Kaisen|海綿寶寶,小小兵,SpongeBob,Minions|美人魚,仙女,mermaid,fairy
+特戰英豪,CS2,VALORANT,CS2|Apex,絕地求生,Apex Legends,PUBG|英雄聯盟,傳說對決,League of Legends,Arena of Valor|當個創世神,Roblox,Minecraft,Roblox|超級瑪利歐,音速小子,Super Mario,Sonic
+`.trim().split(/[|\n]/).map(x => x.split(",")).filter(p => p.length === 4);
+
+const TX = {
+  title: ["誰是臥底", "Undercover"], all: ["← 全部遊戲", "← All games"],
+  intro: ["每個人拿到一個詞，臥底的詞跟大家有點不一樣，而且臥底自己也不知道。輪流描述，再投票抓出臥底。", "Everyone gets a word. The undercover's word is slightly different, and even they don't know it. Describe your word in turn, then vote."],
+  lang: ["語言", "Language"], players: ["人數", "Players"], uc: ["臥底", "Undercover"], blank: ["白板（沒有詞）", "Blank (no word)"],
+  civ: ["平民", "Civilian"], bk: ["白板", "Blank"],
+  names: ["改名字", "Edit names"], start: ["開始", "Start"], resume: ["接著上一場", "Continue last game"],
+  pno: ["{0} 號", "Player {0}"], pass: ["把手機交給", "Pass the phone to"], alone: ["別讓其他人看到螢幕", "Don't let anyone else see the screen"],
+  see: ["看我的詞", "Show my word"], hide: ["記住了，蓋起來", "Got it, hide it"],
+  nowordT: ["你是白板", "You are the Blank"], noword: ["你沒有詞。聽別人怎麼說，假裝你知道。", "You have no word. Listen to the others and play along."],
+  round: ["第 {0} 輪", "Round {0}"], first: ["從{0}開始，照順序每人描述一句，不能直接說出詞。", "{0} goes first. In order, each player describes their word in one sentence without saying it."],
+  vote: ["說完後一起投票，點最多票的人", "Then vote together and tap the player with the most votes"],
+  out: ["投出 {0}", "Vote out {0}"], pick: ["先點一個人", "Tap a player"], tie: ["平票，這輪沒人出局", "Tie, nobody is out"],
+  forgot: ["忘記自己的詞", "Forgot my word"], whose: ["你是誰？", "Who are you?"], cancel: ["返回", "Back"], quit: ["結束這場", "End game"], sure: ["再點一次就結束", "Tap again to end"],
+  is: ["{0}的身分是", "{0} was"], left: ["還剩 {0} 人，壞人還沒抓完", "{0} players left. Someone is still hiding"], next: ["下一輪", "Next round"],
+  guess: ["猜中平民的詞就直接獲勝，只能猜一次", "Guess the civilians' word to win. You get one try"], gph: ["輸入你猜的詞", "Type your guess"], gok: ["送出", "Submit"], gskip: ["放棄", "Give up"], gbad: ["沒猜中", "Wrong guess"],
+  wCiv: ["平民獲勝", "Civilians win"], wUc: ["臥底獲勝", "Undercover wins"], wBk: ["白板獲勝", "Blank wins"], wBoth: ["臥底和白板獲勝", "Undercover and Blank win"], over: ["遊戲結束", "Game over"],
+  again: ["同樣的人再來一場", "Play again"], home: ["回到設定", "Back to setup"]
+};
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const S = Object.assign({ lang: "zh", n: 6, uc: 1, blank: 0, names: [] }, load("undercover-set", {}));
+let G = load("undercover-game", null);               // {pair,ps:[{name,role,on}],stage,i,round,start,last,win}
+let used = new Set(load("undercover-used", []));
+const t = (k, ...a) => TX[k][S.lang === "en" ? 1 : 0].replace(/\{(\d)\}/g, (_, i) => a[i]);
+const R = n => Math.floor(Math.random() * n);
+const app = document.getElementById("app");
+let lockT = 0;                                        // 換畫面後 0.4 秒內不收點擊，免得連點看到下一個人的詞
+
+function el(tag, cls, text, on) {
+  const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text;
+  if (on) e.onclick = ev => { if (Date.now() >= lockT) on(ev); }; return e;
+}
+function page(mid, ...kids) { app.className = "screen" + (mid ? " mid" : ""); app.replaceChildren(...kids.filter(Boolean)); lockT = Date.now() + 400; scrollTo(0, 0); }
+const name = p => p.name || t("pno", G.ps.indexOf(p) + 1);
+const roleName = r => t({ civ: "civ", uc: "uc", bk: "bk" }[r]);
+const keep = () => save("undercover-game", G);
+
+/* ---- 設定 ---- */
+const maxBad = () => Math.floor((S.n - 1) / 2);      // 壞人一定比平民少
+function fix() { S.n = Math.min(12, Math.max(3, S.n)); S.uc = Math.min(Math.max(1, S.uc), maxBad()); S.blank = Math.min(Math.max(0, S.blank), maxBad() - S.uc); }
+function setup(open) {
+  fix(); save("undercover-set", S);
+  document.title = t("title"); document.documentElement.lang = S.lang === "en" ? "en" : "zh-Hant";
+  const top = el("div", "top"), back = el("a", "back", t("all")); back.href = "games.html"; top.append(el("h1", "", t("title")), back);
+  const lang = el("section"), seg = el("div", "seg"); lang.append(el("h2", "", t("lang")), seg);
+  for (const [v, x] of [["zh", "中文"], ["en", "English"], ["both", "中文＋English"]]) {
+    const b = el("button", "chip", x); b.onclick = () => { S.lang = v; setup(); }; b.setAttribute("aria-pressed", S.lang === v); seg.append(b);
+  }
+  const step = (label, key, lo, hi) => {
+    const r = el("div", "step"), d = el("div"), m = el("button", "", "−"), p = el("button", "", "+");
+    m.disabled = S[key] <= lo; p.disabled = S[key] >= hi; m.setAttribute("aria-label", label + " −1"); p.setAttribute("aria-label", label + " +1");
+    m.onclick = () => { S[key]--; setup(); }; p.onclick = () => { S[key]++; setup(); };
+    d.append(m, el("output", "", S[key]), p); r.append(el("b", "", label), d); return r;
+  };
+  const cnt = el("section"); cnt.append(step(t("players"), "n", 3, 12), step(t("uc"), "uc", 1, maxBad() - S.blank), step(t("blank"), "blank", 0, maxBad() - S.uc));
+  const det = el("details"), box = el("div", "names"); det.open = document.querySelector("details")?.open || false; det.append(el("summary", "", t("names")), box);
+  for (let i = 0; i < S.n; i++) {
+    const q = el("input"); q.maxLength = 12; q.value = S.names[i] || ""; q.placeholder = t("pno", i + 1); q.setAttribute("aria-label", t("pno", i + 1));
+    q.oninput = () => { S.names[i] = q.value.trim(); save("undercover-set", S); }; box.append(q);
+  }
+  page(false, top, el("p", "muted", t("intro")), G && el("button", "big", t("resume"), () => render()), lang, cnt, det, el("button", "big go", t("start"), newGame));
+  lockT = 0;
+}
+
+/* ---- 發詞 ---- */
+function newGame() {
+  let p = PAIRS.filter(x => !used.has(x[0] + x[1])); if (!p.length) { used.clear(); p = PAIRS; }
+  const q = p[R(p.length)]; used.add(q[0] + q[1]); save("undercover-used", [...used]);
+  const flip = R(2), civ = { zh: q[flip], en: q[2 + flip] }, uc = { zh: q[1 - flip], en: q[3 - flip] };
+  const roles = Array.from({ length: S.n }, (_, i) => i < S.uc ? "uc" : i < S.uc + S.blank ? "bk" : "civ");
+  for (let i = S.n - 1; i > 0; i--) { const j = R(i + 1); [roles[i], roles[j]] = [roles[j], roles[i]]; }
+  const can = roles.flatMap((r, i) => r === "bk" ? [] : [i]);      // 白板不會第一個講
+  G = { civ, uc, ps: roles.map((role, i) => ({ name: S.names[i] || "", role, on: true })), stage: "deal", i: 0, round: 1, start: can[R(can.length)], last: -1, win: "" };
+  render();
+}
+function wordEls(w) {
+  const a = S.lang === "en" ? w.en : w.zh, b = S.lang === "both" && w.en.toLowerCase() !== w.zh.toLowerCase() ? w.en : "";
+  const latin = !/[\u3040-\u9fff]/.test(a), e = el("div", "word", a);
+  const n = latin ? Math.max(5, ...a.split(/\s+/).map(x => x.length)) * .62 : Math.max(2, Math.min(a.length, 5));
+  e.style.fontSize = `min(${latin ? 72 : 96}px, ${Math.floor(92 / n)}cqw)`;
+  return [e, b && el("div", "sub", b)].filter(Boolean);
+}
+function handoff(p, done) {
+  page(true, el("p", "muted", t("pass")), el("div", "who", name(p)), el("p", "", t("alone")), el("button", "big go", t("see"), () => {
+    const c = el("div", "card");
+    if (p.role === "bk") { const w = el("div", "word", t("nowordT")); w.style.fontSize = "min(48px, 13cqw)"; c.append(w, el("p", "", t("noword"))); }
+    else c.append(...wordEls(p.role === "uc" ? G.uc : G.civ));
+    page(true, el("p", "muted", name(p)), c, el("button", "big go", t("hide"), done));
+  }));
+}
+
+/* ---- 描述與投票 ---- */
+const alive = () => G.ps.filter(p => p.on);
+function order() { const n = G.ps.length; return G.ps.map((_, i) => G.ps[(G.start + i) % n]).filter(p => p.on); }
+function talk() {
+  const o = order(), list = el("div", "list"), kick = el("button", "big go", t("pick"), () => { if (sel) out(sel); });
+  let sel = null; kick.disabled = true;
+  o.forEach((p, i) => {
+    const b = el("button", "row"); b.append(el("span", "", name(p)), el("span", "", i + 1)); b.setAttribute("aria-pressed", "false");
+    b.onclick = () => { sel = p; for (const x of list.children) if (x.tagName === "BUTTON") x.setAttribute("aria-pressed", x === b); kick.disabled = false; kick.textContent = t("out", name(p)); };
+    list.append(b);
+  });
+  G.ps.filter(p => !p.on).forEach(p => { const d = el("div", "row out"); d.append(el("span", "", name(p)), el("span", "", roleName(p.role))); list.append(d); });
+  let armed = false;
+  const quit = el("button", "link", t("quit"), () => { if (armed) end("none"); else { armed = true; quit.textContent = t("sure"); } });
+  const h = el("div"); h.append(el("h1", "", t("round", G.round)));
+  page(false, h, el("p", "", t("first", name(o[0]))), el("p", "muted", t("vote")), list, kick, el("button", "big", t("tie"), nextRound), el("button", "link", t("forgot"), forgot), quit);
+}
+function forgot() {
+  const list = el("div", "list");
+  alive().forEach(p => list.append(el("button", "row", name(p), () => handoff(p, talk))));
+  page(false, el("h1", "", t("whose")), list, el("button", "big", t("cancel"), talk));
+}
+function nextRound() {
+  const n = G.ps.length; do G.start = (G.start + 1) % n; while (!G.ps[G.start].on);
+  G.round++; G.stage = "talk"; render();
+}
+function out(p) { p.on = false; G.last = G.ps.indexOf(p); G.stage = p.role === "bk" ? "guess" : "out"; render(); }
+function winner() {
+  const a = alive(), u = a.some(p => p.role === "uc"), b = a.some(p => p.role === "bk"), bad = a.filter(p => p.role !== "civ").length;
+  if (!bad) return "civ";
+  return bad >= a.length - bad ? (u && b ? "both" : u ? "uc" : "bk") : "";     // 壞人不比平民少 → 壞人贏
+}
+function shown(p) { return [el("p", "muted", t("is", name(p))), el("div", "who", roleName(p.role))]; }
+function outPage(note) {
+  const w = winner();
+  page(true, ...shown(G.ps[G.last]), note && el("p", "", note), !w && el("p", "", t("left", alive().length)),
+    el("button", "big go", w ? t("over") : t("next"), () => w ? end(w) : nextRound()));
+}
+const norm = x => x.toLowerCase().replace(/[\s\-'’.:：!！?？]/g, "").replace(/^(the|an?)(?=[a-z]{3})/, "").replace(/s$/, "");
+function guessPage() {
+  const f = el("form", "list"), q = el("input"); q.placeholder = t("gph"); q.setAttribute("aria-label", t("gph")); q.autocomplete = "off";
+  const ok = el("button", "big go", t("gok"));
+  f.append(q, ok); f.onsubmit = e => {
+    e.preventDefault(); const g = norm(q.value); if (!g) return;
+    if (g === norm(G.civ.zh) || g === norm(G.civ.en)) end("bk"); else { G.stage = "out"; keep(); outPage(t("gbad")); }
+  };
+  page(true, ...shown(G.ps[G.last]), el("p", "", t("guess")), f, el("button", "link", t("gskip"), () => { G.stage = "out"; render(); }));
+}
+function end(w) { G.win = w; G.stage = "end"; render(); }
+function endPage() {
+  save("undercover-game", null);
+  const pair = el("div", "pair");
+  for (const [k, w] of [["civ", G.civ], ["uc", G.uc]]) {
+    const d = el("div"); d.append(el("span", "muted", t(k)), el("b", "", S.lang === "en" ? w.en : w.zh));
+    if (S.lang === "both" && w.en.toLowerCase() !== w.zh.toLowerCase()) d.append(el("small", "", w.en)); pair.append(d);
+  }
+  const list = el("div", "list");
+  G.ps.forEach(p => { const d = el("div", "row" + (p.role === "civ" ? "" : " bad")); d.append(el("span", "", name(p)), el("span", "", roleName(p.role))); list.append(d); });
+  page(false, el("div", "who", t({ civ: "wCiv", uc: "wUc", bk: "wBk", both: "wBoth", none: "over" }[G.win])), pair, list,
+    el("button", "big go", t("again"), newGame), el("button", "big", t("home"), () => { G = null; setup(); }));
+}
+function render() {
+  if (G.stage !== "end") keep();
+  if (G.stage === "deal") return G.i < G.ps.length ? handoff(G.ps[G.i], () => { G.i++; render(); }) : (G.stage = "talk", render());
+  ({ talk, guess: guessPage, out: () => outPage(), end: endPage })[G.stage]();
+}
+setup();
+</script>
