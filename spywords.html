@@ -1,0 +1,459 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="棋盤小館"><meta name="theme-color" content="#131917"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><title>特務暗號</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+  /* 特務暗號（2026-12-27，Gabi：「有辦法做一個機密代號那種桌遊出來嗎 讓我們可以連線玩這樣」） */
+  :root {
+    --ground: #e7ece4; --panel: #f5f7f2; --ink: #1d2723; --muted: #5d6b64; --rule: #cbd4cb;
+    --jade: #2e7a67; --on-jade: #fff;
+    --r: #b0261d; --b: #22599f; --n: #b39f79; --x: #15191a;
+    --rs: #f3cfca; --bs: #cbdcf2; --ns: #e9e2d1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #131917; --panel: #1f2825; --ink: #e2e9e4; --muted: #95a59d; --rule: #34423c;
+      --jade: #5fb59d; --on-jade: #0f1a16;
+      --r: #c23a30; --b: #2f6cbb; --n: #7d6f54; --x: #000;
+      --rs: #54241f; --bs: #1d3757; --ns: #37342a;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { background: var(--ground); color: var(--ink); }
+  body { font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; font-size: 16px; line-height: 1.5; margin: 0; -webkit-tap-highlight-color: transparent; }
+  button, input, select, textarea { font: inherit; color: inherit; touch-action: manipulation; }
+  button { cursor: pointer; } button:disabled { opacity: .45; cursor: default; }
+  :is(button, a, input, select, textarea, summary):focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+  main { max-width: 760px; margin: 0 auto; padding: 14px 10px 32px; }
+  main > section { display: grid; gap: 16px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  h1 { font-weight: 900; font-size: 32px; line-height: 1.15; margin: 0; }
+  h2 { font-size: 16px; font-weight: 700; margin: 0 0 6px; }
+  p { margin: 0; } .muted { color: var(--muted); font-size: 14px; }
+  small { font-size: .78em; font-weight: 500; line-height: 1.3; }
+  button small, p small, h1 small, .turn small { display: block; }
+  .pill { background: none; color: var(--muted); text-decoration: none; border: 1px solid var(--rule); border-radius: 99px; padding: 8px 14px; min-height: 40px; font-size: 14px; white-space: nowrap; }
+  input, select, textarea { width: 100%; min-width: 0; min-height: 48px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 8px 12px; font-size: 16px; }
+  textarea { min-height: 96px; }
+  .big { width: 100%; min-height: 54px; border-radius: 12px; border: 1px solid var(--rule); background: var(--panel); font-size: 17px; font-weight: 700; line-height: 1.25; padding: 8px 12px; }
+  .go { background: var(--jade); border-color: var(--jade); color: var(--on-jade); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .joinrow { display: grid; grid-template-columns: 1fr auto; gap: 10px; } .joinrow input { text-transform: uppercase; letter-spacing: .2em; font-weight: 700; } .joinrow .big { width: auto; padding: 8px 22px; }
+  label > span { display: block; font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+  .code { font-size: 44px; font-weight: 900; letter-spacing: .14em; line-height: 1.1; }
+  .team { border-radius: 14px; padding: 12px; color: #fff; display: grid; gap: 8px; align-content: start; }
+  .team.r { background: var(--r); } .team.b { background: var(--b); }
+  .team h2 { font-size: 20px; font-weight: 900; margin: 0; }
+  .team .lab { font-size: 13px; }
+  .team .who { font-weight: 700; overflow-wrap: anywhere; }
+  .team button { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.6); color: #fff; border-radius: 10px; min-height: 44px; font-weight: 700; line-height: 1.2; padding: 6px; }
+  .score { display: grid; grid-template-columns: auto 1fr auto; align-items: stretch; border-radius: 12px; overflow: hidden; color: #fff; }
+  .score > div { padding: 6px 12px; display: grid; place-content: center; text-align: center; }
+  .score .num { font-size: 32px; font-weight: 900; line-height: 1; min-width: 62px; font-variant-numeric: tabular-nums; }
+  .turn { font-weight: 700; line-height: 1.25; min-height: 56px; }
+  .bg-r { background: var(--r); } .bg-b { background: var(--b); }
+  #game { gap: 10px; }
+  #board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+  .cell { position: relative; container-type: inline-size; height: clamp(60px, 10.4vh, 88px); padding: 0; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); overflow: hidden; }
+  .cell > span { display: grid; align-content: center; justify-items: center; height: 100%; padding: 0 2px; line-height: 1.15; }
+  .cell b { font-weight: 700; font-size: min(22px, calc(88cqw / var(--z))); white-space: nowrap; }
+  .cell i { font-style: normal; font-size: min(15px, calc(155cqw / var(--e))); } .cell i.solo { font-weight: 700; font-size: min(22px, calc(150cqw / var(--e))); }
+  .cell .ic { position: absolute; top: 1px; left: 4px; font-size: 12px; line-height: 1.2; }
+  .key .cell > span:first-child, .rev > span:first-child { padding-top: 9px; }
+  .cell .mk { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 3px; background: var(--jade); color: var(--on-jade); font-size: 10.5px; font-weight: 700; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cell.sel { border-color: var(--jade); box-shadow: 0 0 0 2px var(--jade); }
+  .k-r { background: var(--rs); border: 2px solid var(--r); } .k-b { background: var(--bs); border: 2px solid var(--b); } .k-n { background: var(--ns); } .k-x { background: var(--x); color: #fff; border: 2px solid var(--muted); }
+  .rev { color: #fff; border-color: transparent; } .rev.c-r { background: var(--r); } .rev.c-b { background: var(--b); } .rev.c-n { background: var(--n); color: #17130a; } .rev.c-x { background: var(--x); border-color: var(--muted); }
+  .key .rev > span { opacity: .4; text-decoration: line-through; }
+  .fresh { animation: flip .35s ease-out; } @keyframes flip { from { transform: rotateY(90deg); } }
+  @media (prefers-reduced-motion: reduce) { .fresh { animation: none; } }
+  #panel { display: grid; gap: 8px; }
+  .cluebox { display: grid; grid-template-columns: 1fr 76px auto; gap: 8px; } .cluebox .big { width: auto; padding: 6px 16px; min-height: 48px; }
+  .clue { font-size: 26px; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; text-align: center; }
+  .err { color: var(--r); font-weight: 700; font-size: 14px; } @media (prefers-color-scheme: dark) { .err { color: #ff8f84; } }
+  .log { display: grid; gap: 6px; font-size: 15px; } .log > div { border-left: 5px solid; padding: 2px 0 2px 10px; overflow-wrap: anywhere; } .log .l-r { border-color: var(--r); } .log .l-b { border-color: var(--b); }
+  summary { cursor: pointer; font-weight: 700; padding: 8px 0; min-height: 40px; }
+  ol { margin: 4px 0; padding-left: 22px; display: grid; gap: 6px; }
+  #ask { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 20px; z-index: 5; } #ask > div { background: var(--ground); border-radius: 16px; padding: 20px; width: min(400px, 100%); display: grid; gap: 16px; }
+</style>
+
+<main>
+  <section id="home"></section>
+  <section id="lobby" hidden></section>
+  <section id="game" hidden>
+    <div class="top" id="gtop"></div>
+    <div class="score" id="score"></div>
+    <div id="board"></div>
+    <div id="panel"></div>
+    <form class="cluebox" id="cluebox" hidden><input id="clue" maxlength="30" autocomplete="off" enterkeyhint="send"><select id="num"></select><button class="big go" id="clueGo"></button></form>
+    <div class="err" id="clueErr" role="alert"></div>
+    <div id="seats"></div>
+    <div id="hist"></div>
+  </section>
+</main>
+<div id="ask" hidden><div role="dialog" aria-modal="true"><p id="askT"></p><div class="two"><button class="big" id="askN"></button><button class="big go" id="askY"></button></div></div></div>
+
+<script>
+// 詞庫：中文,英文。中文最多 4 個字、英文單字最多 10 個字母左右（格子很窄）
+const WORDS = `蘋果,apple|香蕉,banana|西瓜,watermelon|檸檬,lemon|葡萄,grape|草莓,strawberry|鳳梨,pineapple|芒果,mango|番茄,tomato|洋蔥,onion|辣椒,chili|玉米,corn|蘑菇,mushroom|南瓜,pumpkin|花生,peanut|米飯,rice|麵包,bread|蛋糕,cake|餅乾,cookie|巧克力,chocolate|冰淇淋,ice cream|起司,cheese|雞蛋,egg|牛奶,milk|咖啡,coffee|茶,tea|果汁,juice|啤酒,beer|紅酒,wine|糖,sugar|鹽,salt|油,oil|蜂蜜,honey|湯,soup|火鍋,hot pot|漢堡,burger|披薩,pizza|壽司,sushi|水餃,dumpling|牛排,steak
+貓,cat|狗,dog|馬,horse|牛,cow|豬,pig|羊,sheep|雞,chicken|鴨子,duck|兔子,rabbit|老鼠,mouse|老虎,tiger|獅子,lion|大象,elephant|長頸鹿,giraffe|猴子,monkey|熊,bear|熊貓,panda|狼,wolf|狐狸,fox|蛇,snake|烏龜,turtle|青蛙,frog|鱷魚,crocodile|恐龍,dinosaur|龍,dragon|鳳凰,phoenix|獨角獸,unicorn|老鷹,eagle|貓頭鷹,owl|企鵝,penguin|鯊魚,shark|鯨魚,whale|海豚,dolphin|章魚,octopus|螃蟹,crab|蝴蝶,butterfly|蜜蜂,bee|螞蟻,ant|蜘蛛,spider|蚊子,mosquito|羽毛,feather|尾巴,tail|翅膀,wing|蛋殼,eggshell
+太陽,sun|月亮,moon|星星,star|地球,earth|火星,Mars|彩虹,rainbow|雲,cloud|雨,rain|雪,snow|閃電,lightning|颱風,typhoon|風,wind|火,fire|水,water|冰,ice|煙,smoke|影子,shadow|山,mountain|火山,volcano|河,river|湖,lake|海,sea|島,island|沙漠,desert|森林,forest|洞穴,cave|瀑布,waterfall|石頭,stone|沙子,sand|泥巴,mud|樹,tree|葉子,leaf|花,flower|玫瑰,rose|仙人掌,cactus|竹子,bamboo|草,grass|種子,seed|鑽石,diamond|黃金,gold|銀,silver|鐵,iron
+頭,head|眼睛,eye|耳朵,ear|鼻子,nose|嘴巴,mouth|牙齒,tooth|舌頭,tongue|頭髮,hair|鬍子,beard|手,hand|手指,finger|腳,foot|心臟,heart|大腦,brain|骨頭,bone|血,blood|皮膚,skin|眼淚,tear|夢,dream|睡覺,sleep|微笑,smile|秘密,secret|謊言,lie|愛,love|恐懼,fear|憤怒,anger|幸運,luck|回憶,memory|時間,time|未來,future
+國王,king|皇后,queen|王子,prince|公主,princess|騎士,knight|士兵,soldier|將軍,general|海盜,pirate|忍者,ninja|武士,samurai|巫師,wizard|女巫,witch|天使,angel|惡魔,devil|鬼,ghost|殭屍,zombie|吸血鬼,vampire|美人魚,mermaid|巨人,giant|外星人,alien|機器人,robot|超人,Superman|小丑,clown|魔術師,magician|醫生,doctor|護士,nurse|老師,teacher|學生,student|警察,police|小偷,thief|律師,lawyer|法官,judge|廚師,chef|農夫,farmer|漁夫,fisherman|司機,driver|機長,pilot|太空人,astronaut|科學家,scientist|畫家,painter|歌手,singer|演員,actor|模特兒,model|作家,writer|偵探,detective|間諜,spy|保鑣,bodyguard|嬰兒,baby|老闆,boss|鄰居,neighbor|雙胞胎,twins|新娘,bride
+學校,school|醫院,hospital|銀行,bank|監獄,prison|城堡,castle|宮殿,palace|教堂,church|寺廟,temple|金字塔,pyramid|博物館,museum|圖書館,library|電影院,cinema|餐廳,restaurant|飯店,hotel|市場,market|超市,supermarket|工廠,factory|機場,airport|車站,station|港口,harbor|停車場,parking|公園,park|動物園,zoo|遊樂園,theme park|游泳池,pool|健身房,gym|廚房,kitchen|浴室,bathroom|地下室,basement|屋頂,roof|花園,garden|農場,farm|橋,bridge|隧道,tunnel|塔,tower|長城,Great Wall|墓地,graveyard|舞台,stage|迷宮,maze
+汽車,car|公車,bus|計程車,taxi|卡車,truck|機車,scooter|腳踏車,bicycle|火車,train|捷運,metro|飛機,airplane|直升機,helicopter|火箭,rocket|太空船,spaceship|船,ship|潛水艇,submarine|救護車,ambulance|消防車,fire truck|坦克,tank|輪胎,tire|引擎,engine|方向盤,wheel|紅綠燈,stoplight|地圖,map|指南針,compass|護照,passport|行李箱,suitcase|帳篷,tent
+門,door|窗戶,window|鑰匙,key|鎖,lock|樓梯,stairs|電梯,elevator|椅子,chair|桌子,table|床,bed|枕頭,pillow|棉被,blanket|沙發,sofa|鏡子,mirror|時鐘,clock|燈泡,bulb|蠟燭,candle|電視,TV|冰箱,fridge|冷氣,air con|電風扇,fan|洗衣機,washer|吸塵器,vacuum|掃把,broom|馬桶,toilet|浴缸,bathtub|肥皂,soap|牙刷,toothbrush|毛巾,towel|衛生紙,tissue|垃圾桶,trash can|盒子,box|瓶子,bottle|杯子,cup|碗,bowl|筷子,chopsticks|湯匙,spoon|叉子,fork|刀,knife|鍋子,pot
+手機,phone|電腦,computer|鍵盤,keyboard|耳機,headphones|相機,camera|電池,battery|充電線,cable|插座,socket|螢幕,screen|網路,internet|密碼,password|病毒,virus|簡訊,message|照片,photo|影片,video|遊戲,game|按鈕,button|雷達,radar|衛星,satellite|望遠鏡,telescope|顯微鏡,microscope|雷射,laser|磁鐵,magnet|炸彈,bomb|槍,gun|子彈,bullet|弓箭,bow|劍,sword|盾牌,shield|錘子,hammer|剪刀,scissors|釘子,nail|繩子,rope|梯子,ladder|鏈子,chain|網子,net|針,needle|膠帶,tape
+帽子,hat|眼鏡,glasses|面具,mask|皇冠,crown|戒指,ring|項鍊,necklace|手錶,watch|領帶,tie|襯衫,shirt|裙子,skirt|褲子,pants|外套,coat|手套,glove|襪子,sock|鞋子,shoe|靴子,boot|口袋,pocket|皮帶,belt|背包,backpack|錢包,wallet|雨傘,umbrella|口紅,lipstick|香水,perfume|刺青,tattoo
+書,book|報紙,newspaper|信,letter|郵票,stamp|鉛筆,pencil|橡皮擦,eraser|尺,ruler|紙,paper|字典,dictionary|日記,diary|考試,exam|作業,homework|黑板,blackboard|畢業,graduation|獎盃,trophy|金牌,gold medal|旗子,flag|票,ticket|錢,money|硬幣,coin|信用卡,card|股票,stock|合約,contract|發票,receipt|禮物,gift|玩具,toy|娃娃,doll|積木,blocks|氣球,balloon|風箏,kite|拼圖,puzzle|骰子,dice|撲克牌,poker|麻將,mahjong|西洋棋,chess|樂透,lottery
+籃球,basketball|棒球,baseball|足球,soccer|網球,tennis|羽球,badminton|保齡球,bowling|高爾夫,golf|拳擊,boxing|游泳,swimming|滑雪,skiing|衝浪,surfing|跑步,running|瑜伽,yoga|釣魚,fishing|露營,camping|鋼琴,piano|吉他,guitar|小提琴,violin|鼓,drum|喇叭,speaker|麥克風,microphone|唱歌,singing|跳舞,dance|電影,movie|卡通,cartoon|魔術,magic|馬戲團,circus|煙火,fireworks|派對,party|婚禮,wedding|生日,birthday|聖誕節,Christmas|萬聖節,Halloween|紅包,red packet|燈籠,lantern|月餅,mooncake
+紅色,red|黑色,black|圓形,circle|三角形,triangle|十字架,cross|箭頭,arrow|線,line|零,zero|冠軍,champion|比賽,race|戰爭,war|和平,peace|革命,revolution|法律,law|犯罪,crime|毒藥,poison|藥,medicine|針筒,syringe|手術,surgery|感冒,cold|意外,accident|爆炸,explosion|地震,earthquake|木乃伊,mummy|骷髏,skeleton|棺材,coffin|寶藏,treasure|陷阱,trap|鬧鐘,alarm|鈴鐺,bell|哨子,whistle|溫度計,thermometer|春天,spring|夏天,summer|冬天,winter|早餐,breakfast|宵夜,late snack|台灣,Taiwan|日本,Japan|美國,America|埃及,Egypt|法國,France|巴黎,Paris|倫敦,London|好萊塢,Hollywood|南極,Antarctica`
+  .split(/[|\n]/).map(s => s.split(","));
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const LS = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
+const SS = { get(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }, del(k) { try { sessionStorage.removeItem(k); } catch (e) { } } };
+let S = Object.assign({ name: "", lang: "both", secs: 0, own: "" }, LS.get("spywords-set", {}));
+const saveS = () => LS.set("spywords-set", S);
+const T = (zh, en) => S.lang === "zh" ? zh : S.lang === "en" ? en : `${zh} <small>${en}</small>`;   // 畫面用
+const P = (zh, en) => S.lang === "zh" ? zh : S.lang === "en" ? en : `${zh} ${en}`;                    // 純文字用
+const TEAM = { r: ["紅隊", "Red"], b: ["藍隊", "Blue"] }, OTHER = { r: "b", b: "r" };
+const ICON = { r: "◆", b: "●", n: "", x: "☠" };
+const wordOf = w => S.lang === "en" ? w[1] || w[0] : S.lang === "zh" ? w[0] : w[1] && w[1] !== w[0] ? `${w[0]} ${w[1]}` : w[0];
+
+/* ───── 規則：由開局資料＋事件紀錄重播出目前局面（每支手機算出來都一樣） ─────
+   game { id, words[25], seed, first, solo, secs, map }；solo＝只有一隊玩，每回合結束對手自動翻一張
+   log  { k:"c",w,n } 提示（n＝10 是不限）｜{ k:"g",i } 翻牌｜{ k:"p" } 結束回合｜{ k:"s" } 時間到換隊 */
+function rng(a) { return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function replay(game, log) {
+  const f = game.first, o = OTHER[f], r = rng(game.seed);
+  const key = shuffle([...Array(9).fill(f), ...Array(8).fill(o), ...Array(7).fill("n"), "x"], r);
+  const auto = shuffle([...Array(25).keys()], r);
+  const st = { key, rev: Array(25).fill(false), turn: f, phase: "clue", clue: null, made: 0, max: 0, over: null, turns: [], left: { r: 0, b: 0 }, last: -1 };
+  const count = () => { for (const t of "rb") st.left[t] = key.filter((k, i) => k === t && !st.rev[i]).length; };
+  const check = () => { count(); for (const t of "rb") if (!st.over && !st.left[t]) st.over = { win: t, why: "all" }; };
+  const end = () => {
+    st.phase = "clue"; st.clue = null; st.made = 0;
+    if (game.solo) {
+      const i = auto.find(i => key[i] === OTHER[game.solo] && !st.rev[i]);
+      if (i != null) { st.rev[i] = true; st.last = i; st.turns.push({ t: OTHER[game.solo], auto: true, g: [i] }); check(); }
+    } else st.turn = OTHER[st.turn];
+  };
+  count();
+  for (const e of log) {
+    if (st.over || !e) break;
+    const cur = st.turns[st.turns.length - 1];
+    if (e.k === "c" && st.phase === "clue") {
+      st.clue = { w: String(e.w || ""), n: e.n }; st.phase = "guess"; st.made = 0;
+      st.max = e.n === 0 || e.n === 10 ? 99 : e.n + 1;
+      st.turns.push({ t: st.turn, w: st.clue.w, n: e.n, g: [] });
+    } else if (e.k === "g" && st.phase === "guess" && e.i >= 0 && e.i < 25 && !st.rev[e.i]) {
+      st.rev[e.i] = true; st.last = e.i; st.made++; cur.g.push(e.i);
+      if (key[e.i] === "x") { count(); st.over = { win: OTHER[st.turn], why: "x" }; break; }
+      check(); if (st.over) break;
+      if (key[e.i] !== st.turn || st.made >= st.max) end();
+    } else if (e.k === "p" && st.phase === "guess" && st.made > 0) end();
+    else if (e.k === "s" && game.secs) { if (st.phase === "clue") st.turns.push({ t: st.turn, late: true, g: [] }); end(); }
+  }
+  return st;
+}
+
+/* ───── 連線：跟拉密、心有靈犀同一套，沒有房主 ─────
+   每個人把自己的資料（含整局紀錄）存成公開 MQTT 伺服器的保留訊息，大家互相訂閱。
+   比較新的局優先；同一局比較長的紀錄優先，一樣長就比內容 → 每支手機最後一定選到同一份。 */
+const MQTT_LIB = "https://cdn.jsdelivr.net/npm/mqtt@5.14.1/dist/mqtt.min.js";
+const BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+let mqttP = null;
+function loadMqtt() {
+  if (window.mqtt) return Promise.resolve();
+  if (!mqttP) mqttP = new Promise((res, rej) => {
+    const s = document.createElement("script"); s.src = MQTT_LIB; s.async = true;
+    s.onload = () => res(); s.onerror = () => { mqttP = null; s.remove(); rej(new Error("mqtt")); };
+    document.head.appendChild(s);
+  });
+  return mqttP;
+}
+const okLog = l => Array.isArray(l) && l.length <= 200 && l.every(e => e && (e.k === "g" ? Number.isInteger(e.i) : e.k === "c" ? typeof e.w === "string" && e.w.length <= 30 && Number.isInteger(e.n) && e.n >= 0 && e.n <= 10 : e.k === "p" || e.k === "s"));
+const okGame = g => g && Number.isFinite(g.id) && typeof g.by === "string" && (g.lobby || (Array.isArray(g.words) && g.words.length === 25 && g.words.every(w => Array.isArray(w) && typeof w[0] === "string") && (g.first === "r" || g.first === "b") && Number.isInteger(g.seed)));
+const newer = (a, b) => !b || a.id > b.id || (a.id === b.id && a.by > b.by);
+const M = {
+  code: null, cs: [], docs: {}, live: {}, mine: null, timer: 0, fail: false,
+  topic(x) { return `bbx26/spywords/${this.code}/p/${x}`; },
+  up() { return this.cs.some(c => c.connected); },
+  join(code) {
+    const saved = SS.get("spywords-room");
+    this.code = code; this.docs = {}; this.live = {}; this.fail = false;
+    this.mine = saved && saved.code === code && saved.doc ? saved.doc
+      : { pid: Math.random().toString(36).slice(2, 10), joined: Date.now(), v: 0, t: "", m: false, mark: null, game: null, log: [], asg: null };
+    this.docs[this.mine.pid] = this.mine; this.persist(); render();
+    this.connect(code);
+    clearInterval(this.timer); this.timer = setInterval(() => { this.publish(); render(); }, 8000);
+  },
+  connect(code) {
+    loadMqtt().then(() => {
+      if (this.code !== code || this.cs.length) return;
+      this.fail = false;
+      for (const u of BROKERS) try {
+        const c = window.mqtt.connect(u, { protocolVersion: 4, reconnectPeriod: 3000, connectTimeout: 8000, keepalive: 30, clean: true });
+        c.on("connect", () => c.subscribe(this.topic("+"), () => { if (this.code === code) { this.publish(); render(); } }));
+        c.on("message", (t, buf, pkt) => { if (this.code === code) this.onMsg(t, buf, pkt); });
+        c.on("close", () => render()); c.on("error", () => { });
+        this.cs.push(c);
+      } catch (e) { }
+    }).catch(() => { if (this.code !== code) return; this.fail = true; render(); setTimeout(() => { if (this.code === code) this.connect(code); }, 5000); });
+  },
+  onMsg(t, buf, pkt) {
+    const pid = t.split("/").pop(); if (pid === this.mine.pid) return;
+    if (!buf || !buf.length) { delete this.docs[pid]; delete this.live[pid]; render(); return; }
+    let d; try { d = JSON.parse(String(buf)); } catch (e) { return; }
+    if (!d || d.pid !== pid || (d.t !== "r" && d.t !== "b" && d.t !== "")) return;
+    if (pkt && pkt.retain && Date.now() - d.hb > 6 * 3600e3) return;                 // 很久以前留下的：不理
+    if (!pkt || !pkt.retain) this.live[pid] = Date.now();
+    if (this.docs[pid] && !(d.v >= this.docs[pid].v)) return;                         // 比較慢的那台伺服器送來的舊資料
+    const isNew = !this.docs[pid]; this.docs[pid] = d;
+    let ch = this.take(d.game, d.log);
+    if (d.asg && d.asg.id > ((this.mine.asg || {}).id || 0) && d.asg.map) { this.mine.asg = d.asg; this.seat(d.asg.map[this.mine.pid]); ch = true; }
+    if (!playing() && this.mine.m && d.m && d.t === this.mine.t && this.present(d) && d.pid < this.mine.pid) { this.mine.m = false; ch = true; }   // 兩個人同時搶同一隊隊長
+    if (ch || (isNew && !(pkt && pkt.retain))) this.publish();
+    render();
+  },
+  seat(s) { if (Array.isArray(s)) { this.mine.t = s[0]; this.mine.m = !!s[1]; } },
+  take(g, log) {
+    if (!okGame(g) || !okLog(log)) return false;
+    const me = this.mine;
+    if (!me.game || newer(g, me.game)) {
+      me.game = g; me.log = log; me.mark = null;
+      if (!g.lobby) { if (g.map && g.map[me.pid]) this.seat(g.map[me.pid]); else { me.t = ""; me.m = false; } }
+      return true;
+    }
+    if (g.id !== me.game.id || g.by !== me.game.by) return false;
+    if (log.length > me.log.length || (log.length === me.log.length && JSON.stringify(log) < JSON.stringify(me.log))) { me.log = log; me.mark = null; return true; }
+    return false;
+  },
+  present(d) { return d.pid === this.mine.pid || Date.now() - (this.live[d.pid] || 0) < 26000 || Math.abs(Date.now() - (d.hb || 0)) < 26000; },
+  members() { return Object.values(this.docs).filter(d => this.present(d)).sort((a, b) => a.joined - b.joined || (a.pid < b.pid ? -1 : 1)); },
+  publish() {
+    const m = this.mine; if (!m) return;
+    m.hb = Date.now(); m.v++; m.name = (S.name || "").trim().slice(0, 10) || P("玩家", "Player");
+    const s = JSON.stringify(m);
+    for (const c of this.cs) if (c.connected) try { c.publish(this.topic(m.pid), s, { retain: true }); } catch (e) { }
+    this.persist();
+  },
+  persist() { SS.set("spywords-room", { code: this.code, doc: this.mine }); },
+  add(e) { if (!this.up()) return; this.mine.log = [...this.mine.log, e]; this.mine.mark = null; this.publish(); render(); },
+  setGame(g) { g.id = Math.max(Date.now(), ((this.mine.game || {}).id || 0) + 1); g.by = this.mine.pid; this.take(g, []); this.publish(); render(); },
+  leave() {
+    const cs = this.cs, tp = this.topic(this.mine.pid);
+    for (const c of cs) try { if (c.connected) c.publish(tp, "", { retain: true }); } catch (e) { }
+    setTimeout(() => cs.forEach(c => { try { c.end(true); } catch (e) { } }), 400);
+    clearInterval(this.timer); this.cs = []; this.code = null; this.docs = {}; this.mine = null; SS.del("spywords-room"); render();
+  },
+};
+document.addEventListener("visibilitychange", () => {                                  // 手機切回來：馬上重連
+  if (document.visibilityState !== "visible" || !M.code) return;
+  for (const c of M.cs) if (!c.connected) try { c.reconnect(); } catch (e) { }
+  M.publish(); render();
+});
+const playing = () => !!(M.mine && M.mine.game && !M.mine.game.lobby);
+
+/* ───── 開局 ───── */
+function lineup(list) {                                                               // 能不能開：兩隊都齊＝對抗；只有一隊有人且齊＝單隊
+  const full = t => list.some(d => d.t === t && d.m) && list.some(d => d.t === t && !d.m), any = t => list.some(d => d.t === t);
+  if (full("r") && full("b")) return { ok: true, solo: "" };
+  for (const t of "rb") if (full(t) && !any(OTHER[t])) return { ok: true, solo: t };
+  return { ok: false };
+}
+function pick25() {
+  const own = S.own.split("\n").map(s => s.split(/[=＝]/).map(x => x.trim().slice(0, 16))).filter(w => w[0]).map(w => [w[0], w[1] || w[0]]);
+  const seen = new Set(), out = [];
+  const put = (list, n) => { for (const w of shuffle(list.slice(), Math.random)) { if (n <= 0) break; const a = w[0].toLowerCase(), b = w[1].toLowerCase(); if (seen.has(a) || seen.has(b)) continue; seen.add(a); seen.add(b); out.push(w); n--; } };
+  put(own, 8);                                                                        // 自訂詞每局最多混 8 個
+  let used = LS.get("spywords-used", []); let fresh = WORDS.filter(w => !used.includes(w[0]));
+  if (fresh.length < 60) { used = []; fresh = WORDS; }
+  put(fresh, 25 - out.length); LS.set("spywords-used", used.concat(out.map(w => w[0])));
+  return shuffle(out, Math.random);
+}
+function start(list) {
+  const l = lineup(list); if (!l.ok || !M.up()) return false;
+  M.setGame({ words: pick25(), seed: (Math.random() * 2 ** 31) | 0, first: l.solo || (Math.random() < .5 ? "r" : "b"), solo: l.solo, secs: S.secs, map: Object.fromEntries(list.map(d => [d.pid, [d.t, d.m]])) });
+  return true;
+}
+function rotated() {                                                                  // 每隊隊長換下一個人
+  const list = M.members().map(d => ({ pid: d.pid, t: d.t, m: d.m }));
+  for (const t of "rb") { const g = list.filter(d => d.t === t); if (g.length < 2) continue; const i = g.findIndex(d => d.m); g.forEach((d, j) => { d.m = j === (i + 1) % g.length; }); }
+  return list;
+}
+function randomTeams() {
+  const ms = shuffle(M.members().slice(), Math.random), map = {}, two = ms.length >= 4, cnt = { r: 0, b: 0 };
+  ms.forEach((d, i) => { const t = two && i % 2 ? "b" : "r"; map[d.pid] = [t, cnt[t]++ === 0]; });
+  M.mine.asg = { id: Math.max(Date.now(), ((M.mine.asg || {}).id || 0) + 1), map }; M.seat(map[M.mine.pid]); M.publish(); render();
+}
+
+/* ───── 畫面 ───── */
+const memo = {};
+function put(id, html) { if (memo[id] !== html) { memo[id] = html; $(id).innerHTML = html; } }   // 沒變就不重畫（輸入到一半不會被洗掉）
+let pend = null, clock = { key: "", at: 0 }, shown = { id: 0, rev: [] }, note = "";
+function ask(html, fn) { pend = fn; $("askT").innerHTML = html; $("askN").innerHTML = T("取消", "Cancel"); $("askY").innerHTML = T("確定", "OK"); $("ask").hidden = false; $("askN").focus(); }
+$("askN").onclick = () => { $("ask").hidden = true; }; $("askY").onclick = () => { $("ask").hidden = true; pend && pend(); };
+const rules = () => `<details><summary>${T("怎麼玩", "How to play")}</summary><ol>
+<li>${T("分兩隊，每隊一位隊長，其他人是隊員。桌上有 25 個詞，只有隊長看得到哪些是自己隊的。", "Two teams, each with one spymaster. Only spymasters can see which of the 25 words belong to whom.")}</li>
+<li>${T("隊長給「一個詞＋一個數字」，例如「水果 2」，意思是有 2 個詞跟水果有關。不能直接說桌上的詞。", "The spymaster gives one word and a number: “fruit 2” means two words relate to fruit. No words from the board.")}</li>
+<li>${T("隊員討論後翻牌。猜對可以繼續，最多比數字多猜 1 個；翻到路人或對方的詞就換隊。", "Teammates pick words. Keep going while correct, up to the number plus one. A neutral or enemy word ends the turn.")}</li>
+<li>${T("先找完自己隊的詞就贏。翻到刺客 ☠ 立刻輸！", "First team to find all its words wins. Hit the assassin ☠ and you lose at once!")}</li>
+<li>${T("只有 2～3 人：全部選同一隊。每回合結束對手會自動翻開一個詞，要搶在對手翻完之前找完。", "With 2–3 people, all join one team. The other side uncovers one word after each turn, so beat the clock.")}</li></ol></details>`;
+const langSel = () => `<label><span>${P("語言", "Language")}</span><select data-set="lang"><option value="both"${S.lang === "both" ? " selected" : ""}>中文＋English</option><option value="zh"${S.lang === "zh" ? " selected" : ""}>只有中文</option><option value="en"${S.lang === "en" ? " selected" : ""}>English only</option></select></label>`;
+const netNote = () => M.fail ? T("連不上伺服器，檢查網路，會自動重試", "Can't reach the server. Retrying…") : !M.up() ? T("連線中…", "Connecting…") : "";
+
+function render() {
+  const inRoom = !!M.code, pl = inRoom && playing();
+  $("home").hidden = inRoom; $("lobby").hidden = !inRoom || pl; $("game").hidden = !pl;
+  if (!inRoom) return renderHome();
+  if (pl) renderGame(); else renderLobby();
+}
+function renderHome() {
+  put("home", `<div class="top"><h1>${T("特務暗號", "Secret Words")}</h1><a class="pill" href="./">← ${P("首頁", "Home")}</a></div>
+  <p class="muted">${T("兩隊連線猜詞。隊長給一個提示，隊友找出自己隊的詞，小心刺客。2 人以上就能玩。", "Two teams race to find their words from one-word clues. 2+ players, each on their own phone.")}</p>
+  <label><span>${P("你的名字", "Your name")}</span><input data-set="name" maxlength="10" autocomplete="off" value="${esc(S.name)}"></label>
+  <button class="big go" data-act="create">${T("開房間", "Create a room")}</button>
+  <div class="joinrow"><input id="joinCode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="${P("房號", "Code")}" aria-label="${P("房號", "Room code")}"><button class="big" data-act="join">${T("加入", "Join")}</button></div>
+  <div class="err" role="alert">${note}</div>${langSel()}${rules()}`);
+}
+function teamBox(t, ms) {
+  const me = M.mine, mas = ms.filter(d => d.t === t && d.m), ops = ms.filter(d => d.t === t && !d.m), nm = d => esc(d.name) + (d.pid === me.pid ? ` (${P("你", "you")})` : "");
+  const isM = me.t === t && me.m, isO = me.t === t && !me.m;
+  return `<div class="team ${t}"><h2>${ICON[t]} ${T(...TEAM[t])}</h2>
+  <div><div class="lab">${P("隊長", "Spymaster")}</div><div class="who">${mas.map(nm).join("、") || "—"}</div></div>${mas.length && !isM ? "" : isM ? "" : `<button data-act="sit" data-t="${t}" data-m="1">${T("當隊長", "Be spymaster")}</button>`}
+  <div><div class="lab">${P("隊員", "Teammates")}</div><div class="who">${ops.map(nm).join("、") || "—"}</div></div>${isO ? "" : `<button data-act="sit" data-t="${t}">${T("當隊員", "Join as teammate")}</button>`}</div>`;
+}
+function renderLobby() {
+  const ms = M.members(), l = lineup(ms), idle = ms.filter(d => !d.t);
+  put("lobby", `<div class="top"><div><div class="muted">${P("房號", "Room")}</div><div class="code">${esc(M.code)}</div></div><button class="pill" data-act="leave">${P("離開", "Leave")}</button></div>
+  <button class="big" data-act="share">${T("傳邀請連結給朋友", "Share the invite link")}</button><p class="muted" role="status">${netNote() || note || (ms.length < 2 ? T("目前只有你。如果是要加入朋友，確認一下房號。", "Only you are here. Joining a friend? Check the code.") : "")}</p>
+  <div class="two">${teamBox("r", ms)}${teamBox("b", ms)}</div>
+  ${idle.length ? `<p>${P("還沒選", "Not on a team")}：${idle.map(d => esc(d.name)).join("、")}</p>` : ""}
+  <button class="big" data-act="random"${ms.length < 2 ? " disabled" : ""}>${T("隨機分隊", "Random teams")}</button>
+  <button class="big go" data-act="start"${l.ok && M.up() ? "" : " disabled"}>${l.solo ? T("開始（單隊挑戰）", "Start (one-team challenge)") : T("開始", "Start")}</button>
+  ${l.ok ? "" : `<p class="muted">${T("每隊要 1 位隊長和至少 1 位隊員。只有 2～3 人就全部選同一隊。", "Each team needs a spymaster and a teammate. With 2–3 people, all join the same team.")}</p>`}
+  <label><span>${P("每回合時間", "Time per turn")}</span><select data-set="secs">${[0, 60, 90, 120, 180].map(n => `<option value="${n}"${S.secs === n ? " selected" : ""}>${n ? n + P(" 秒", " s") : P("不限時", "No limit")}</option>`).join("")}</select></label>
+  ${langSel()}
+  <details><summary>${T("加自己的詞", "Add your own words")}</summary><textarea data-set="own" placeholder="${P("一行一個，可以寫「中文 = English」", "One per line")}">${esc(S.own)}</textarea><p class="muted">${T("每局最多混進 8 個，用按開始的人寫的。", "Up to 8 per game, taken from whoever presses start.")}</p></details>${rules()}`);
+}
+function renderGame() {
+  const me = M.mine, g = me.game, st = replay(g, me.log), ms = M.members(), key = me.m || !!st.over;
+  const myTurn = !st.over && me.t === st.turn, canGuess = myTurn && !me.m && st.phase === "guess";
+  put("gtop", `<b>${P("房號", "Room")} ${esc(M.code)}</b><button class="pill" data-act="menu">${P("回大廳", "Lobby")}</button>`);
+  // 計分＋輪到誰
+  const c = st.over ? st.over.win : st.turn, tn = TEAM[c];
+  const master = ms.find(d => d.t === st.turn && d.m);
+  let line;
+  if (st.over) line = g.solo ? (st.over.win === g.solo ? T(`任務成功！用了 ${st.turns.filter(x => !x.auto).length} 回合`, `Mission complete in ${st.turns.filter(x => !x.auto).length} turns`) : st.over.why === "x" ? T("翻到刺客，任務失敗", "Assassin! Mission failed") : T("對手先翻完了，任務失敗", "Too slow. Mission failed"))
+    : st.over.why === "x" ? T(`對手翻到刺客，${tn[0]}獲勝！`, `Assassin hit. ${tn[1]} wins!`) : T(`${tn[0]}獲勝！`, `${tn[1]} wins!`);
+  else if (st.phase === "clue") line = myTurn && me.m ? T("換你給提示", "Your turn: give a clue") : T(`等${tn[0]}隊長給提示`, `Waiting for ${tn[1]}'s spymaster`);
+  else line = canGuess ? T("換你們猜", "Your team guesses") : T(`${tn[0]}隊員猜詞中`, `${tn[1]} is guessing`);
+  put("score", `<div class="num bg-r">${ICON.r}${st.left.r}</div><div class="turn bg-${c}" role="status"><span>${line}</span><span id="tick"></span></div><div class="num bg-b">${ICON.b}${st.left.b}</div>`);
+  // 牌面
+  if (shown.id !== g.id) shown = { id: g.id, rev: st.rev.slice() };
+  const marks = {}; if (st.phase === "guess" && !st.over) for (const d of ms) if (d.mark && d.mark.g === g.id && d.mark.n === me.log.length && d.t === st.turn && !d.m) (marks[d.mark.i] = marks[d.mark.i] || []).push(d.name);
+  const mineMark = me.mark && me.mark.n === me.log.length ? me.mark.i : -1;
+  $("board").className = key ? "key" : "";
+  put("board", g.words.map((w, i) => {
+    const k = st.key[i], rev = st.rev[i], zh = w[0], en = w[1] || w[0], zl = Math.max(2, [...zh].reduce((a, ch) => a + (ch.charCodeAt(0) < 256 ? .58 : 1), 0)), el = Math.max(...en.split(/\s+/).map(x => [...x].reduce((n, ch) => n + (ch > "\xff" ? 1.8 : /[mwMW]/.test(ch) ? 1.6 : /[iljtfrI]/.test(ch) ? .7 : 1.05), 0)), 4);
+    const cls = ["cell", rev ? "rev c-" + k : key ? "k-" + k : "", rev && !shown.rev[i] ? "fresh" : "", i === mineMark && !rev ? "sel" : ""].join(" ");
+    const txt = (S.lang !== "en" ? `<b>${esc(zh)}</b>` : "") + (S.lang === "en" ? `<i class="solo">${esc(en)}</i>` : S.lang === "both" && en !== zh ? `<i>${esc(en)}</i>` : "");
+    return `<button class="${cls}" style="--z:${zl};--e:${el}" data-act="cell" data-i="${i}"${rev || !canGuess ? ' aria-disabled="true"' : ""}><span>${txt}</span>${rev || key ? `<span class="ic" style="height:auto">${ICON[k]}</span>` : ""}${marks[i] && !rev ? `<span class="mk" style="display:block;height:auto">${esc(marks[i].join("、"))}</span>` : ""}</button>`;
+  }).join(""));
+  shown.rev = st.rev.slice();
+  // 提示／操作
+  let p = "";
+  if (netNote()) p += `<p class="muted">${netNote()}</p>`;
+  if (st.clue && !st.over) {
+    const n = st.clue.n === 10 ? "∞" : st.clue.n;
+    p += `<div class="clue">${esc(st.clue.w)}　${n}</div><p class="muted" style="text-align:center">${st.max === 99 ? T("這回合不限猜幾個", "Unlimited guesses") : T(`還可以翻 ${st.max - st.made} 個`, `${st.max - st.made} guesses left`)}</p>`;
+  }
+  if (canGuess) p += `<div class="two"><button class="big go" data-act="flip"${mineMark < 0 || !M.up() ? " disabled" : ""}>${mineMark < 0 ? T("先點一個詞", "Tap a word") : T("翻開「" + esc(S.lang === "en" ? "" : g.words[mineMark][0]) + "」", "Reveal " + esc(g.words[mineMark][1] || g.words[mineMark][0]))}</button><button class="big" data-act="pass"${st.made && M.up() ? "" : " disabled"}>${T("結束回合", "End turn")}</button></div>`;
+  if (!st.over && !me.t) p += `<p class="muted">${T("你在觀戰，可以加入一隊當隊員：", "You're watching. Join as a teammate:")}</p><div class="two">${["r", "b"].filter(t => !g.solo || t === g.solo).map(t => `<button class="big" data-act="late" data-t="${t}">${T("加入" + TEAM[t][0], "Join " + TEAM[t][1])}</button>`).join("")}</div>`;
+  if (!st.over && me.t && !me.m && !ms.some(d => d.t === me.t && d.m)) p += `<p class="muted">${T("你們的隊長離線了。等他回來，或由你接任（會看到答案）。", "Your spymaster is offline. Wait, or take over (you'll see the key).")}</p><button class="big" data-act="takeover">${T("我接任隊長", "Take over as spymaster")}</button>`;
+  if (!st.over && g.secs) p += `<button class="big" id="late" data-act="skip" hidden>${T("時間到，換隊", "Time's up: end their turn")}</button>`;
+  if (st.over) p += `<button class="big go" data-act="again" data-r="1">${T("再來一局，換隊長", "Play again, new spymasters")}</button><button class="big" data-act="again">${T("再來一局，隊長不變", "Play again, same spymasters")}</button>${note ? `<div class="err">${note}</div>` : ""}`;
+  put("panel", p);
+  const giving = myTurn && me.m && st.phase === "clue"; $("cluebox").hidden = !giving; if (!giving) { put("clueErr", ""); if ($("clue").value) $("clue").value = ""; }
+  $("clue").placeholder = P("提示", "Clue"); put("clueGo", T("送出", "Send")); $("clueGo").disabled = !M.up(); $("num").setAttribute("aria-label", P("數字", "Number"));
+  put("seats", ["r", "b"].map(t => { const a = ms.filter(d => d.t === t); return a.length ? `<p class="muted">${ICON[t]} ${P(...TEAM[t])}：${a.sort((x, y) => y.m - x.m).map(d => esc(d.name) + (d.m ? `（${P("隊長", "Spymaster")}）` : "")).join("、")}</p>` : ""; }).join("") + (ms.some(d => !d.t) ? `<p class="muted">${P("觀戰", "Watching")}：${ms.filter(d => !d.t).map(d => esc(d.name)).join("、")}</p>` : ""));
+  put("hist", st.turns.length ? `<h2>${P("紀錄", "History")}</h2><div class="log">${st.turns.slice().reverse().map(x => `<div class="l-${x.t}"><b>${x.auto ? P("對手翻開", "Enemy found") : x.late ? P("超時", "Timed out") : esc(x.w) + " " + (x.n === 10 ? "∞" : x.n)}</b>${x.g.length ? "　" + x.g.map(i => esc(wordOf(g.words[i])) + (x.auto ? "" : st.key[i] === x.t ? " ✓" : st.key[i] === "x" ? " ☠" : " ✗")).join("、") : ""}</div>`).join("")}</div>` : "");
+  const ck = g.id + "/" + st.turns.filter(x => !x.auto).length + st.phase + st.turn; if (clock.key !== ck) clock = { key: ck, at: Date.now() };
+  tick();
+}
+function tick() {                                                                     // 倒數：每支手機從自己看到換回合那刻開始算；時間到不會自動換，要有人按
+  const el = $("tick"); if (!el || !playing()) return;
+  const s = M.mine.game.secs, over = !$("late");
+  if (!s || over) { el.textContent = ""; return; }
+  const left = Math.max(0, Math.ceil(s - (Date.now() - clock.at) / 1000));
+  el.textContent = left ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : P("時間到", "Time's up");
+  $("late").hidden = left > 0 || !M.mine.t;
+}
+setInterval(tick, 500);
+
+const norm = s => s.toLowerCase().replace(/[\s\-'.]/g, "");
+function clueProblem(w, st, g) {
+  if (!w) return T("先打一個提示", "Type a clue first");
+  const toks = w.split(/[\s,，、/]+/).map(norm).filter(Boolean);
+  for (let i = 0; i < 25; i++) if (!st.rev[i]) for (const x of g.words[i]) {
+    const n = norm(x || ""); if (!n) continue; const cjk = /[^\x00-\xff]/.test(n);
+    if (toks.some(k => k === n || (cjk ? k.includes(n) : k === n + "s" || k + "s" === n))) return T(`「${esc(wordOf(g.words[i]))}」在桌上，不能說`, "That word is on the board");
+  }
+  return "";
+}
+$("num").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 10].map(n => `<option value="${n}">${n === 10 ? "∞" : n}</option>`).join("");
+$("cluebox").onsubmit = e => {
+  e.preventDefault(); const me = M.mine, st = replay(me.game, me.log); if (st.over || st.phase !== "clue" || !me.m || me.t !== st.turn) return;
+  const w = $("clue").value.trim(), bad = clueProblem(w, st, me.game); put("clueErr", bad); if (bad || !M.up()) return;
+  const n = +$("num").value; $("clue").value = ""; $("num").value = "1"; $("clue").blur(); M.add({ k: "c", w, n });
+};
+const ACT = {
+  create() { M.join(Array.from({ length: 4 }, () => CHARS[(Math.random() * CHARS.length) | 0]).join("")); },
+  join() { const c = $("joinCode").value.trim().toUpperCase(); note = ""; if (!/^[A-Z0-9]{4}$/.test(c)) { note = T("房號是 4 個英文字母或數字", "The code is 4 letters or numbers"); put("home", ""); renderHome(); $("joinCode").value = c; return; } M.join(c); },
+  leave() { ask(T("離開這個房間？", "Leave this room?"), () => M.leave()); },
+  share() {
+    const u = new URL(location.href); u.search = ""; u.hash = ""; u.searchParams.set("room", M.code); const url = u.toString();
+    const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => { note = T("連結已複製，貼給朋友就好", "Link copied"); }, () => { note = esc(url); }).then(render);
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) navigator.share({ url }).catch(e => { if (e.name !== "AbortError") copy(); }); else copy();
+  },
+  sit(b) { M.mine.t = b.dataset.t; M.mine.m = !!b.dataset.m; note = ""; M.publish(); render(); },
+  random: randomTeams,
+  start() { note = ""; start(M.members()); },
+  cell(b) {
+    const me = M.mine, st = replay(me.game, me.log), i = +b.dataset.i;
+    if (st.over || st.phase !== "guess" || me.t !== st.turn || me.m || st.rev[i]) return;
+    me.mark = me.mark && me.mark.i === i && me.mark.n === me.log.length ? null : { g: me.game.id, n: me.log.length, i }; M.publish(); render();
+  },
+  flip() { const m = M.mine; if (m.mark && m.mark.n === m.log.length) M.add({ k: "g", i: m.mark.i }); },
+  pass() { M.add({ k: "p" }); },
+  skip() { M.add({ k: "s" }); },
+  late(b) { M.mine.t = b.dataset.t; M.mine.m = false; M.publish(); render(); },
+  takeover() { ask(T("接任後會看到全部答案，這局不能再當隊員。", "You'll see the key and can't go back to guessing this game."), () => { M.mine.m = true; M.mine.mark = null; M.publish(); render(); }); },
+  again(b) { note = ""; if (!start(b.dataset.r ? rotated() : M.members())) { note = T("人不齊，先回大廳重新分隊", "Someone is missing. Go to the lobby to re-team"); render(); } },
+  menu() { const go = () => { note = ""; M.setGame({ lobby: true }); }; if (replay(M.mine.game, M.mine.log).over) go(); else ask(T("結束這局，全部人一起回大廳？", "End this game and take everyone to the lobby?"), go); },
+};
+document.querySelector("main").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b && !b.disabled) ACT[b.dataset.act](b); });
+document.querySelector("main").addEventListener("change", e => {
+  const k = e.target.dataset.set; if (!k) return;
+  S[k] = k === "secs" ? +e.target.value : e.target.value; saveS(); if (k === "lang") note = ""; if (M.code) M.publish(); if (k !== "name" && k !== "own") render();
+});
+document.querySelector("main").addEventListener("keydown", e => { if (e.target.id === "joinCode" && e.key === "Enter" && !e.isComposing) ACT.join(); });
+
+(function init() {
+  const room = new URLSearchParams(location.search).get("room"), saved = SS.get("spywords-room");
+  if (room && /^[A-Za-z0-9]{4}$/.test(room)) {
+    try { history.replaceState(null, "", location.pathname); } catch (e) { }
+    if (S.name || (saved && saved.code === room.toUpperCase())) return M.join(room.toUpperCase());
+    renderHome(); render(); $("joinCode").value = room.toUpperCase();                  // 第一次來：先讓他填名字再按加入
+    note = ""; return;
+  }
+  if (saved && saved.code) M.join(saved.code); else render();
+})();
+</script>
