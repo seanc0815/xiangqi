@@ -121,6 +121,7 @@ const saveS = () => LS.set("spywords-set", S);
 const T = (zh, en) => S.lang === "zh" ? zh : S.lang === "en" ? en : `${zh} <small>${en}</small>`;   // 畫面用
 const P = (zh, en) => S.lang === "zh" ? zh : S.lang === "en" ? en : `${zh} ${en}`;                    // 純文字用
 const TEAM = { r: ["紅隊", "Red"], b: ["藍隊", "Blue"] }, OTHER = { r: "b", b: "r" };
+const on = (d, t) => d.t === t || d.t === "a";                                        // t＝"a"：這支手機兩隊共用（12-27，Gabi：「分兩隊 用兩個手機就好」）
 const ICON = { r: "◆", b: "●", n: "", x: "☠" };
 const wordOf = w => S.lang === "en" ? w[1] || w[0] : S.lang === "zh" ? w[0] : w[1] && w[1] !== w[0] ? `${w[0]} ${w[1]}` : w[0];
 
@@ -211,14 +212,14 @@ const M = {
     const pid = t.split("/").pop(); if (pid === this.mine.pid) return;
     if (!buf || !buf.length) { delete this.docs[pid]; delete this.live[pid]; render(); return; }
     let d; try { d = JSON.parse(String(buf)); } catch (e) { return; }
-    if (!d || d.pid !== pid || (d.t !== "r" && d.t !== "b" && d.t !== "")) return;
+    if (!d || d.pid !== pid || (d.t !== "r" && d.t !== "b" && d.t !== "a" && d.t !== "")) return;
     if (pkt && pkt.retain && Date.now() - d.hb > 6 * 3600e3) return;                 // 很久以前留下的：不理
     if (!pkt || !pkt.retain) this.live[pid] = Date.now();
     if (this.docs[pid] && !(d.v >= this.docs[pid].v)) return;                         // 比較慢的那台伺服器送來的舊資料
     const isNew = !this.docs[pid]; this.docs[pid] = d;
     let ch = this.take(d.game, d.log);
     if (d.asg && d.asg.id > ((this.mine.asg || {}).id || 0) && d.asg.map) { this.mine.asg = d.asg; this.seat(d.asg.map[this.mine.pid]); ch = true; }
-    if (!playing() && this.mine.m && d.m && d.t === this.mine.t && this.present(d) && d.pid < this.mine.pid) { this.mine.m = false; ch = true; }   // 兩個人同時搶同一隊隊長
+    if (!playing() && this.mine.m && d.m && (on(d, this.mine.t) || this.mine.t === "a") && this.present(d) && d.pid < this.mine.pid) { this.mine.m = false; ch = true; }   // 兩個人同時搶同一隊隊長
     if (ch || (isNew && !(pkt && pkt.retain))) this.publish();
     render();
   },
@@ -263,7 +264,7 @@ const playing = () => !!(M.mine && M.mine.game && !M.mine.game.lobby);
 
 /* ───── 開局 ───── */
 function lineup(list) {                                                               // 能不能開：兩隊都齊＝對抗；只有一隊有人且齊＝單隊
-  const full = t => list.some(d => d.t === t && d.m) && list.some(d => d.t === t && !d.m), any = t => list.some(d => d.t === t);
+  const full = t => list.some(d => on(d, t) && d.m) && list.some(d => on(d, t) && !d.m), any = t => list.some(d => on(d, t));
   if (full("r") && full("b")) return { ok: true, solo: "" };
   for (const t of "rb") if (full(t) && !any(OTHER[t])) return { ok: true, solo: t };
   return { ok: false };
@@ -285,7 +286,7 @@ function start(list) {
 }
 function rotated() {                                                                  // 每隊隊長換下一個人
   const list = M.members().map(d => ({ pid: d.pid, t: d.t, m: d.m }));
-  for (const t of "rb") { const g = list.filter(d => d.t === t); if (g.length < 2) continue; const i = g.findIndex(d => d.m); g.forEach((d, j) => { d.m = j === (i + 1) % g.length; }); }
+  for (const t of "rb") { const g = list.filter(d => d.t === t); if (g.length < 2) continue; const i = g.findIndex(d => d.m); if (i >= 0) g.forEach((d, j) => { d.m = j === (i + 1) % g.length; }); }
   return list;
 }
 function randomTeams() {
@@ -324,7 +325,7 @@ function renderHome() {
   <div class="err" role="alert">${note}</div>${langSel()}${rules()}`);
 }
 function teamBox(t, ms) {
-  const me = M.mine, mas = ms.filter(d => d.t === t && d.m), ops = ms.filter(d => d.t === t && !d.m), nm = d => esc(d.name) + (d.pid === me.pid ? ` (${P("你", "you")})` : "");
+  const me = M.mine, mas = ms.filter(d => on(d, t) && d.m), ops = ms.filter(d => on(d, t) && !d.m), nm = d => esc(d.name) + (d.pid === me.pid ? ` (${P("你", "you")})` : "");
   const isM = me.t === t && me.m, isO = me.t === t && !me.m;
   return `<div class="team ${t}"><h2>${ICON[t]} ${T(...TEAM[t])}</h2>
   <div><div class="lab">${P("隊長", "Spymaster")}</div><div class="who">${mas.map(nm).join("、") || "—"}</div></div>${mas.length && !isM ? "" : isM ? "" : `<button data-act="sit" data-t="${t}" data-m="1">${T("當隊長", "Be spymaster")}</button>`}
@@ -335,30 +336,31 @@ function renderLobby() {
   put("lobby", `<div class="top"><div><div class="muted">${P("房號", "Room")}</div><div class="code">${esc(M.code)}</div></div><button class="pill" data-act="leave">${P("離開", "Leave")}</button></div>
   <button class="big" data-act="share">${T("傳邀請連結給朋友", "Share the invite link")}</button><p class="muted" role="status">${netNote() || note || (ms.length < 2 ? T("目前只有你。如果是要加入朋友，確認一下房號。", "Only you are here. Joining a friend? Check the code.") : "")}</p>
   <div class="two">${teamBox("r", ms)}${teamBox("b", ms)}</div>
+  <div><h2>${T("只有兩支手機也能分兩隊", "Two teams, two phones")}</h2><p class="muted">${T("一支給兩位隊長一起看答案，另一支放中間給兩隊輪流猜。", "One phone shows the key to both spymasters. The other sits in the middle for both teams to guess on.")}</p>
+  <div class="two" style="margin-top:8px">${[["1", "這支給隊長看", "Spymasters' phone"], ["", "這支給大家猜", "Guessing phone"]].map(([m, z, e]) => { const mine = M.mine.t === "a" && M.mine.m === !!m; return `<button class="big${mine ? " go" : ""}" data-act="sit" data-t="a" data-m="${m}" aria-pressed="${mine}"${m && !mine && ms.some(d => d.m && d.pid !== M.mine.pid) ? " disabled" : ""}>${mine ? "✓ " : ""}${T(z, e)}</button>`; }).join("")}</div></div>
   ${idle.length ? `<p>${P("還沒選", "Not on a team")}：${idle.map(d => esc(d.name)).join("、")}</p>` : ""}
   <button class="big" data-act="random"${ms.length < 2 ? " disabled" : ""}>${T("隨機分隊", "Random teams")}</button>
   <button class="big go" data-act="start"${l.ok && M.up() ? "" : " disabled"}>${l.solo ? T("開始（單隊挑戰）", "Start (one-team challenge)") : T("開始", "Start")}</button>
-  ${l.ok ? "" : `<p class="muted">${T("每隊要 1 位隊長和至少 1 位隊員。只有 2～3 人就全部選同一隊。", "Each team needs a spymaster and a teammate. With 2–3 people, all join the same team.")}</p>`}
+  ${l.ok ? "" : `<p class="muted">${T("每隊要 1 位隊長和至少 1 位隊員。只有 2～3 個人就全部選同一隊。", "Each team needs a spymaster and a teammate. With 2–3 people, all join the same team.")}</p>`}
   <label><span>${P("每回合時間", "Time per turn")}</span><select data-set="secs">${[0, 60, 90, 120, 180].map(n => `<option value="${n}"${S.secs === n ? " selected" : ""}>${n ? n + P(" 秒", " s") : P("不限時", "No limit")}</option>`).join("")}</select></label>
   ${langSel()}
   <details><summary>${T("加自己的詞", "Add your own words")}</summary><textarea data-set="own" placeholder="${P("一行一個，可以寫「中文 = English」", "One per line")}">${esc(S.own)}</textarea><p class="muted">${T("每局最多混進 8 個，用按開始的人寫的。", "Up to 8 per game, taken from whoever presses start.")}</p></details>${rules()}`);
 }
 function renderGame() {
   const me = M.mine, g = me.game, st = replay(g, me.log), ms = M.members(), key = me.m || !!st.over;
-  const myTurn = !st.over && me.t === st.turn, canGuess = myTurn && !me.m && st.phase === "guess";
+  const both = me.t === "a", myTurn = !st.over && on(me, st.turn), canGuess = myTurn && !me.m && st.phase === "guess";
   put("gtop", `<b>${P("房號", "Room")} ${esc(M.code)}</b><button class="pill" data-act="menu">${P("回大廳", "Lobby")}</button>`);
   // 計分＋輪到誰
   const c = st.over ? st.over.win : st.turn, tn = TEAM[c];
-  const master = ms.find(d => d.t === st.turn && d.m);
   let line;
   if (st.over) line = g.solo ? (st.over.win === g.solo ? T(`任務成功！用了 ${st.turns.filter(x => !x.auto).length} 回合`, `Mission complete in ${st.turns.filter(x => !x.auto).length} turns`) : st.over.why === "x" ? T("翻到刺客，任務失敗", "Assassin! Mission failed") : T("對手先翻完了，任務失敗", "Too slow. Mission failed"))
     : st.over.why === "x" ? T(`對手翻到刺客，${tn[0]}獲勝！`, `Assassin hit. ${tn[1]} wins!`) : T(`${tn[0]}獲勝！`, `${tn[1]} wins!`);
-  else if (st.phase === "clue") line = myTurn && me.m ? T("換你給提示", "Your turn: give a clue") : T(`等${tn[0]}隊長給提示`, `Waiting for ${tn[1]}'s spymaster`);
-  else line = canGuess ? T("換你們猜", "Your team guesses") : T(`${tn[0]}隊員猜詞中`, `${tn[1]} is guessing`);
+  else if (st.phase === "clue") line = myTurn && me.m ? both ? T(`${tn[0]}隊長給提示`, `${tn[1]} spymaster: give a clue`) : T("換你給提示", "Your turn: give a clue") : T(`等${tn[0]}隊長給提示`, `Waiting for ${tn[1]}'s spymaster`);
+  else line = canGuess ? both ? T(`${tn[0]}猜`, `${tn[1]} guesses`) : T("換你們猜", "Your team guesses") : T(`${tn[0]}隊員猜詞中`, `${tn[1]} is guessing`);
   put("score", `<div class="num bg-r">${ICON.r}${st.left.r}</div><div class="turn bg-${c}" role="status"><span>${line}</span><span id="tick"></span></div><div class="num bg-b">${ICON.b}${st.left.b}</div>`);
   // 牌面
   if (shown.id !== g.id) shown = { id: g.id, rev: st.rev.slice() };
-  const marks = {}; if (st.phase === "guess" && !st.over) for (const d of ms) if (d.mark && d.mark.g === g.id && d.mark.n === me.log.length && d.t === st.turn && !d.m) (marks[d.mark.i] = marks[d.mark.i] || []).push(d.name);
+  const marks = {}; if (st.phase === "guess" && !st.over) for (const d of ms) if (d.mark && d.mark.g === g.id && d.mark.n === me.log.length && on(d, st.turn) && !d.m) (marks[d.mark.i] = marks[d.mark.i] || []).push(d.name);
   const mineMark = me.mark && me.mark.n === me.log.length ? me.mark.i : -1;
   $("board").className = key ? "key" : "";
   put("board", g.words.map((w, i) => {
@@ -377,13 +379,13 @@ function renderGame() {
   }
   if (canGuess) p += `<div class="two"><button class="big go" data-act="flip"${mineMark < 0 || !M.up() ? " disabled" : ""}>${mineMark < 0 ? T("先點一個詞", "Tap a word") : T("翻開「" + esc(S.lang === "en" ? "" : g.words[mineMark][0]) + "」", "Reveal " + esc(g.words[mineMark][1] || g.words[mineMark][0]))}</button><button class="big" data-act="pass"${st.made && M.up() ? "" : " disabled"}>${T("結束回合", "End turn")}</button></div>`;
   if (!st.over && !me.t) p += `<p class="muted">${T("你在觀戰，可以加入一隊當隊員：", "You're watching. Join as a teammate:")}</p><div class="two">${["r", "b"].filter(t => !g.solo || t === g.solo).map(t => `<button class="big" data-act="late" data-t="${t}">${T("加入" + TEAM[t][0], "Join " + TEAM[t][1])}</button>`).join("")}</div>`;
-  if (!st.over && me.t && !me.m && !ms.some(d => d.t === me.t && d.m)) p += `<p class="muted">${T("你們的隊長離線了。等他回來，或由你接任（會看到答案）。", "Your spymaster is offline. Wait, or take over (you'll see the key).")}</p><button class="big" data-act="takeover">${T("我接任隊長", "Take over as spymaster")}</button>`;
+  if (!st.over && me.t && !me.m && !ms.some(d => d.m && (both || on(d, me.t)))) p += `<p class="muted">${T("你們的隊長離線了。等他回來，或由你接任（會看到答案）。", "Your spymaster is offline. Wait, or take over (you'll see the key).")}</p><button class="big" data-act="takeover">${T("我接任隊長", "Take over as spymaster")}</button>`;
   if (!st.over && g.secs) p += `<button class="big" id="late" data-act="skip" hidden>${T("時間到，換隊", "Time's up: end their turn")}</button>`;
-  if (st.over) p += `<button class="big go" data-act="again" data-r="1">${T("再來一局，換隊長", "Play again, new spymasters")}</button><button class="big" data-act="again">${T("再來一局，隊長不變", "Play again, same spymasters")}</button>${note ? `<div class="err">${note}</div>` : ""}`;
+  if (st.over) p += (ms.some(d => d.t === "a") ? `<button class="big go" data-act="again">${T("再來一局", "Play again")}</button>` : `<button class="big go" data-act="again" data-r="1">${T("再來一局，換隊長", "Play again, new spymasters")}</button><button class="big" data-act="again">${T("再來一局，隊長不變", "Play again, same spymasters")}</button>`) + `${note ? `<div class="err">${note}</div>` : ""}`;
   put("panel", p);
   const giving = myTurn && me.m && st.phase === "clue"; $("cluebox").hidden = !giving; if (!giving) { put("clueErr", ""); if ($("clue").value) $("clue").value = ""; }
   $("clue").placeholder = P("提示", "Clue"); put("clueGo", T("送出", "Send")); $("clueGo").disabled = !M.up(); $("num").setAttribute("aria-label", P("數字", "Number"));
-  put("seats", ["r", "b"].map(t => { const a = ms.filter(d => d.t === t); return a.length ? `<p class="muted">${ICON[t]} ${P(...TEAM[t])}：${a.sort((x, y) => y.m - x.m).map(d => esc(d.name) + (d.m ? `（${P("隊長", "Spymaster")}）` : "")).join("、")}</p>` : ""; }).join("") + (ms.some(d => !d.t) ? `<p class="muted">${P("觀戰", "Watching")}：${ms.filter(d => !d.t).map(d => esc(d.name)).join("、")}</p>` : ""));
+  put("seats", ["r", "b"].map(t => { const a = ms.filter(d => on(d, t)); return a.length ? `<p class="muted">${ICON[t]} ${P(...TEAM[t])}：${a.sort((x, y) => y.m - x.m).map(d => esc(d.name) + (d.m ? `（${P("隊長", "Spymaster")}）` : "")).join("、")}</p>` : ""; }).join("") + (ms.some(d => !d.t) ? `<p class="muted">${P("觀戰", "Watching")}：${ms.filter(d => !d.t).map(d => esc(d.name)).join("、")}</p>` : ""));
   put("hist", st.turns.length ? `<h2>${P("紀錄", "History")}</h2><div class="log">${st.turns.slice().reverse().map(x => `<div class="l-${x.t}"><b>${x.auto ? P("對手翻開", "Enemy found") : x.late ? P("超時", "Timed out") : esc(x.w) + " " + (x.n === 10 ? "∞" : x.n)}</b>${x.g.length ? "　" + x.g.map(i => esc(wordOf(g.words[i])) + (x.auto ? "" : st.key[i] === x.t ? " ✓" : st.key[i] === "x" ? " ☠" : " ✗")).join("、") : ""}</div>`).join("")}</div>` : "");
   const ck = g.id + "/" + st.turns.filter(x => !x.auto).length + st.phase + st.turn; if (clock.key !== ck) clock = { key: ck, at: Date.now() };
   tick();
@@ -410,7 +412,7 @@ function clueProblem(w, st, g) {
 }
 $("num").innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 10].map(n => `<option value="${n}">${n === 10 ? "∞" : n}</option>`).join("");
 $("cluebox").onsubmit = e => {
-  e.preventDefault(); const me = M.mine, st = replay(me.game, me.log); if (st.over || st.phase !== "clue" || !me.m || me.t !== st.turn) return;
+  e.preventDefault(); const me = M.mine, st = replay(me.game, me.log); if (st.over || st.phase !== "clue" || !me.m || !on(me, st.turn)) return;
   const w = $("clue").value.trim(), bad = clueProblem(w, st, me.game); put("clueErr", bad); if (bad || !M.up()) return;
   const n = +$("num").value; $("clue").value = ""; $("num").value = "1"; $("clue").blur(); M.add({ k: "c", w, n });
 };
@@ -428,7 +430,7 @@ const ACT = {
   start() { note = ""; start(M.members()); },
   cell(b) {
     const me = M.mine, st = replay(me.game, me.log), i = +b.dataset.i;
-    if (st.over || st.phase !== "guess" || me.t !== st.turn || me.m || st.rev[i]) return;
+    if (st.over || st.phase !== "guess" || !on(me, st.turn) || me.m || st.rev[i]) return;
     me.mark = me.mark && me.mark.i === i && me.mark.n === me.log.length ? null : { g: me.game.id, n: me.log.length, i }; M.publish(); render();
   },
   flip() { const m = M.mine; if (m.mark && m.mark.n === m.log.length) M.add({ k: "g", i: m.mark.i }); },
