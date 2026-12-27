@@ -1,6 +1,6 @@
 {
-  "name": "棋盤小館",
-  "short_name": "棋盤小館",
+  "name": "揪團小館",
+  "short_name": "揪團小館",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

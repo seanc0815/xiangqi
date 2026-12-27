@@ -1,14 +1,13 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="棋盤小館"><meta name="theme-color" content="#131917"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><title>棋盤小館</title>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="揪團小館"><meta name="theme-color" content="#131917"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><title>揪團小館</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
   /* 棋類首頁（2026-10-13，Gabi：「做一個棋類統整，打開的時候有一個首頁可以選要玩什麼棋」） */
   :root {
     --ground: #e7ece4; --panel: #f5f7f2; --ink: #1d2723; --muted: #5d6b64; --rule: #cbd4cb;
     --jade: #2e7a67; --jade-soft: rgba(46, 122, 103, .16); --accent: #b0261d;
     --wood-a: #e1bd84; --wood-b: #c9995a; --grid: #5b3c1c;
-    --f-display: "Ma Shan Zheng", "Kaiti TC", "STKaiti", "BiauKai", serif;
     --f-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
   }
   @media (prefers-color-scheme: dark) {
@@ -29,7 +28,7 @@
   html, body { background: var(--ground); color: var(--ink); }
   body { font-family: var(--f-body); font-size: 15px; line-height: 1.55; padding-inline: 16px; padding-block: 22px 32px; margin: 0; }
   .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 22px; }
-  header h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(40px, 9vw, 60px); line-height: 1; margin: 0; letter-spacing: .08em; }
+  header h1 { font-weight: 900; font-size: clamp(38px, 9vw, 56px); line-height: 1.1; margin: 0; }
   header p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 12px; }
   a.card { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; padding: 14px; border-radius: 14px;
@@ -42,22 +41,22 @@
   a.card .name small { font-weight: 400; color: var(--muted); font-size: 12px; }
   a.card .desc { color: var(--muted); font-size: 13px; line-height: 1.45; margin-top: 2px; }
   a.card .resume { color: var(--jade); font-size: 12px; margin-top: 4px; font-weight: 500; }
-  h2 { font-size: 13px; color: var(--muted); letter-spacing: .1em; font-weight: 500; margin: 6px 0 -6px; }
+  h2 { font-size: 20px; font-weight: 700; margin: 10px 0 -8px; }
   footer { color: var(--muted); font-size: 12px; }
   @media (prefers-reduced-motion: reduce) { a.card { transition: none; } a.card:hover { transform: none; } }
 </style>
 
 <div class="wrap">
   <header>
-    <h1>棋盤小館</h1>
-    <p>選一種棋開始。每一種都可以兩個人同一支手機輪流下，或跟電腦下；有悔棋，也有玩法說明。沒有網路也能玩。</p>
+    <h1>揪團小館</h1>
+    <p>找朋友連線、圍著一支手機一起玩，或自己玩都可以。</p>
   </header>
-  <h2>東方棋</h2>
-  <div class="grid" id="east"></div>
-  <h2>西方與經典</h2>
-  <div class="grid" id="west"></div>
-  <h2>輕鬆玩</h2>
-  <div class="grid" id="light"></div>
+  <h2>揪朋友玩</h2>
+  <div class="grid" id="party"></div>
+  <h2>棋類</h2>
+  <div class="grid" id="board"></div>
+  <h2>一個人玩</h2>
+  <div class="grid" id="solo"></div>
   <footer>棋局會自動存在這支手機上，下次打開可以接著下。</footer>
 </div>
 
@@ -85,25 +84,25 @@ const ICON = {
   fengtd: `<rect width="64" height="64" fill="#18221d"/><path d="M14 4 V24 H50 V40 H14 V60" fill="none" stroke="#5e4b36" stroke-width="9" stroke-linejoin="round"/><rect x="26" y="9" width="12" height="12" rx="3" fill="#0f1512" stroke="#8fd17f" stroke-width="2"/><rect x="34" y="45" width="12" height="12" rx="3" fill="#0f1512" stroke="#eea153" stroke-width="2"/><circle cx="14" cy="11" r="3.4" fill="#e0574b"/><circle cx="43" cy="24" r="3.4" fill="#f0e6cc"/><path d="M32 15 L43 24" stroke="#8fd17f" stroke-width="1.6"/>`,
 };
 const GAMES = [
-  ["east", "xiangqi", "xiangqi.html", "象棋", "楚河漢界", "紅黑對弈，長將、長捉、和棋都照規則判。", "xiangqi-v2"],
-  ["east", "go", "go.html", "圍棋", "黑白縱橫", "9／13／19 路，可以讓子，中國規則數子。", "go-v1"],
-  ["east", "darkchess", "darkchess.html", "暗棋", "翻棋", "半張象棋盤，棋子全部蓋著，翻開才知道是什麼。", "darkchess-v1"],
-  ["east", "gomoku", "gomoku.html", "五子棋", "連珠", "先連成五子就贏；可以選擇黑棋禁手。", "gomoku-v1"],
-  ["west", "chess", "chess.html", "西洋棋", "國際象棋", "入堡、吃過路兵、升變、和棋規則都有。", "chess-v1"],
-  ["west", "othello", "othello.html", "黑白棋", "奧賽羅", "夾住對方就翻面，最後子多的贏。", "othello-v1"],
-  ["west", "checkers", "checkers.html", "跳棋", "星形跳棋", "一格一格走或連續跳，先把棋子全部送到對面的贏。", "checkers-v1"],
-  ["light", "ooxx", "ooxx.html", "OOXX", "井字棋＋超級井字", "經典三連線；進階模式是 9 個井字組成的大井字。", "ooxx-v1"],
-  ["light", "connect4", "connect4.html", "四子棋", "屏風式", "棋子從上面掉下去，橫、直、斜連成四個就贏。", "connect4-v1"],
-  ["light", "quoridor", "quoridor.html", "步步為營", "牆壁棋", "先走到對面就贏；可以放牆擋路，但兩邊都會被擋到。", "quoridor-v1"],
-  ["light", "spywords", "spywords.html", "特務暗號", "Secret Words", "兩隊連線猜詞：隊長給一個提示，隊友找出自己隊的詞，別翻到刺客。2 人以上，中英文都有。", "spywords-none"],
-  ["light", "undercover", "undercover.html", "誰是臥底", "Undercover", "3～12 人傳一支手機，輪流描述自己的詞再投票抓臥底。可以加白板，有英文版。", "undercover-none"],
-  ["light", "charades", "charades.html", "比手畫腳", "聚會遊戲", "隨機出題，一個人比、大家猜。可以分隊計時計分，也能加自己的題目。", "charades-none"],
-  ["light", "rummy", "rummy.html", "拉密", "數字牌桌遊", "湊同數字不同色、或同色連號，先把手牌出完的贏。2～4 人連線，也能打電腦。", "rummy-v1"],
-  ["light", "lingxi", "lingxi.html", "心有靈犀", "默契遊戲", "2～4 人同時說一個詞，再想一個能連起大家的詞，直到全部說出同一個。", "lingxi-v1"],
-  ["light", "fengtd", "fengtd.html", "烽火對壘", "卡牌塔防", "蓋塔守城、派兵攻城，雙方同時出牌再一起開打。可以打電腦或連線對戰。", "fengtd-v1"],
-  ["light", "crowdrun", "crowdrun.html", "人海衝鋒", "闖關", "左右拖曳選門加人，躲開刀片、撞散敵軍，帶最多人去打終點魔王。", "crowdrun-none"],
-  ["light", "arrowrain", "arrowrain.html", "箭雨守關", "射擊", "人潮朝你衝過來，左右移動自動射箭；去兩側射爆補給箱升級，最後擋下魔王。", "arrowrain-none"],
-  ["light", "g2048", "2048.html", "2048", "數字合併", "滑動方塊，一樣的數字會合在一起，湊出 2048。官方原版（Gabriele Cirulli，MIT）。", "g2048-v1"],
+  ["party", "spywords", "spywords.html", "特務暗號", "Secret Words", "兩隊連線猜詞：隊長給一個提示，隊友找出自己隊的詞，別翻到刺客。2 人以上，中英文都有。", "spywords-none"],
+  ["party", "undercover", "undercover.html", "誰是臥底", "Undercover", "3～12 人傳一支手機，輪流描述自己的詞再投票抓臥底。可以加白板，有英文版。", "undercover-none"],
+  ["party", "charades", "charades.html", "比手畫腳", "聚會遊戲", "隨機出題，一個人比、大家猜。可以分隊計時計分，也能加自己的題目。", "charades-none"],
+  ["party", "lingxi", "lingxi.html", "心有靈犀", "默契遊戲", "2～4 人同時說一個詞，再想一個能連起大家的詞，直到全部說出同一個。", "lingxi-v1"],
+  ["party", "rummy", "rummy.html", "拉密", "數字牌桌遊", "湊同數字不同色、或同色連號，先把手牌出完的贏。2～4 人連線，也能打電腦。", "rummy-v1"],
+  ["party", "fengtd", "fengtd.html", "烽火對壘", "卡牌塔防", "蓋塔守城、派兵攻城，雙方同時出牌再一起開打。可以打電腦或連線對戰。", "fengtd-v1"],
+  ["board", "xiangqi", "xiangqi.html", "象棋", "楚河漢界", "紅黑對弈，長將、長捉、和棋都照規則判。", "xiangqi-v2"],
+  ["board", "go", "go.html", "圍棋", "黑白縱橫", "9／13／19 路，可以讓子，中國規則數子。", "go-v1"],
+  ["board", "darkchess", "darkchess.html", "暗棋", "翻棋", "半張象棋盤，棋子全部蓋著，翻開才知道是什麼。", "darkchess-v1"],
+  ["board", "gomoku", "gomoku.html", "五子棋", "連珠", "先連成五子就贏；可以選擇黑棋禁手。", "gomoku-v1"],
+  ["board", "chess", "chess.html", "西洋棋", "國際象棋", "入堡、吃過路兵、升變、和棋規則都有。", "chess-v1"],
+  ["board", "othello", "othello.html", "黑白棋", "奧賽羅", "夾住對方就翻面，最後子多的贏。", "othello-v1"],
+  ["board", "checkers", "checkers.html", "跳棋", "星形跳棋", "一格一格走或連續跳，先把棋子全部送到對面的贏。", "checkers-v1"],
+  ["board", "connect4", "connect4.html", "四子棋", "屏風式", "棋子從上面掉下去，橫、直、斜連成四個就贏。", "connect4-v1"],
+  ["board", "quoridor", "quoridor.html", "步步為營", "牆壁棋", "先走到對面就贏；可以放牆擋路，但兩邊都會被擋到。", "quoridor-v1"],
+  ["board", "ooxx", "ooxx.html", "OOXX", "井字棋＋超級井字", "經典三連線；進階模式是 9 個井字組成的大井字。", "ooxx-v1"],
+  ["solo", "g2048", "2048.html", "2048", "數字合併", "滑動方塊，一樣的數字會合在一起，湊出 2048。官方原版（Gabriele Cirulli，MIT）。", "g2048-v1"],
+  ["solo", "crowdrun", "crowdrun.html", "人海衝鋒", "闖關", "左右拖曳選門加人，躲開刀片、撞散敵軍，帶最多人去打終點魔王。", "crowdrun-none"],
+  ["solo", "arrowrain", "arrowrain.html", "箭雨守關", "射擊", "人潮朝你衝過來，左右移動自動射箭；去兩側射爆補給箱升級，最後擋下魔王。", "arrowrain-none"],
 ];
 for (const [sec, ic, href, name, sub, desc, key] of GAMES) {
   let resume = "";
