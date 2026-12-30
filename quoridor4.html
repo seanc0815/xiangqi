@@ -1,0 +1,565 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="揪團小館"><meta name="theme-color" content="#131917"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><title>步步為營（4 人）</title>
+<style>
+  :root {
+    --ground: #e7ece4; --panel: #f5f7f2; --ink: #1d2723; --muted: #5d6b64; --rule: #cbd4cb;
+    --jade: #2e7a67; --jade-soft: rgba(46, 122, 103, .16); --accent: #b0261d;
+    --cell: #d9c39a; --cell-b: #c4a874; --wall: #6b3f1d; --p1: #b0261d; --p2: #2e5fa8;
+    --f-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --ground: #131917; --panel: #1b2320; --ink: #e2e9e4; --muted: #95a59d; --rule: #2b3732;
+      --jade: #5fb59d; --jade-soft: rgba(95, 181, 157, .18); --accent: #e0574b; --cell: #b79c6c; --cell-b: #9c8054; --wall: #f0d9a8;
+      --p1: #e0574b; --p2: #6b9be0; color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --ground: #131917; --panel: #1b2320; --ink: #e2e9e4; --muted: #95a59d; --rule: #2b3732;
+    --jade: #5fb59d; --jade-soft: rgba(95, 181, 157, .18); --accent: #e0574b; --cell: #b79c6c; --cell-b: #9c8054; --wall: #f0d9a8;
+    --p1: #e0574b; --p2: #6b9be0; color-scheme: dark; }
+  [hidden] { display: none !important; }
+  html, body { background: var(--ground); color: var(--ink); }
+  body { font-family: var(--f-body); font-size: 15px; line-height: 1.55; padding-inline: 16px; padding-block: 18px 28px; margin: 0; }
+  .wrap { max-width: 1000px; margin: 0 auto; display: grid; gap: 22px; grid-template-columns: minmax(0, 560px) minmax(0, 340px); justify-content: center; align-items: start; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 560px); } }
+  header.top { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  header.top h1 { font-weight: 900; font-size: clamp(30px, 6vw, 40px); line-height: 1; margin: 0; letter-spacing: .06em; }
+  header.top p { margin: 0; color: var(--muted); font-size: 13px; flex: 1 1 220px; }
+  a.home { margin-left: auto; color: var(--muted); text-decoration: none; font-size: 14px; border: 1px solid var(--rule); border-radius: 999px; padding: 5px 14px; }
+  .stage { position: relative; display: grid; gap: 8px; }
+  svg#board { width: 100%; height: auto; display: block; touch-action: manipulation; user-select: none; -webkit-user-select: none; border-radius: 12px; background: var(--panel); border: 1px solid var(--rule); }
+  .tray { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); min-height: 22px; }
+  .tray .who { font-weight: 700; color: var(--ink); min-width: 4.5em; }
+  .tray .sticks { display: flex; gap: 4px; flex-wrap: wrap; }
+  .tray .stick { width: 6px; height: 20px; border-radius: 2px; background: var(--wall); }
+  .tray .stick.used { opacity: .15; }
+  .tray.turn .who::after { content: " ●"; color: var(--jade); }
+  .tray { flex-wrap: wrap; row-gap: 6px; }
+  .tray .acts { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  .tray .acts .hint { font-size: 12px; color: var(--muted); }
+  .tray .acts .hint.bad { color: var(--accent); }
+  .tray .acts .btn { min-height: 40px; min-width: 52px; padding: 6px 12px; font-size: 14px; }
+  .fx { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+  .stamp { display: grid; justify-items: center; gap: 6px; transform: rotate(-6deg); color: var(--accent); animation: stampIn .42s cubic-bezier(.2,.9,.3,1.25) both; }
+  .stamp .big { font-family: "PingFang TC", "Heiti TC", "Microsoft JhengHei", sans-serif; font-weight: 900; font-size: clamp(56px, 15vw, 100px); line-height: 1; letter-spacing: .08em;
+    text-shadow: 3px 0 0 #fff6ea, -3px 0 0 #fff6ea, 0 3px 0 #fff6ea, 0 -3px 0 #fff6ea, 0 8px 18px rgba(0,0,0,.45); }
+  .stamp .small { font-weight: 700; font-size: 15px; color: #fff6ea; background: rgba(27, 29, 28, .8); padding: 3px 14px; border-radius: 999px; }
+  @keyframes stampIn { 0% { opacity: 0; transform: scale(2.2) rotate(-16deg); } 60% { opacity: 1; transform: scale(.94) rotate(-5deg); } 100% { opacity: 1; transform: scale(1) rotate(-6deg); } }
+  @media (prefers-reduced-motion: reduce) { .stamp { animation: none; } }
+  aside.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 16px; display: grid; gap: 16px; min-width: 0; }
+  .status .msg { font-weight: 700; font-size: 17px; } .status .sub { color: var(--muted); font-size: 13px; }
+  .group { display: grid; gap: 6px; } .label { font-size: 12px; color: var(--muted); letter-spacing: .08em; }
+  .seg { display: flex; border: 1px solid var(--rule); border-radius: 9px; overflow: hidden; }
+  .seg button { flex: 1; background: transparent; border: 0; color: var(--muted); font: inherit; font-size: 14px; padding: 7px 0; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--rule); }
+  .seg button[aria-pressed="true"] { background: var(--jade-soft); color: var(--ink); font-weight: 700; }
+  .seg button:disabled { opacity: .45; cursor: default; }
+  .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .btn { font: inherit; font-size: 14px; padding: 8px 6px; border-radius: 9px; border: 1px solid var(--rule); background: var(--ground); color: var(--ink); cursor: pointer; }
+  .btn.primary { background: var(--jade); border-color: var(--jade); color: #fff; font-weight: 700; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
+  .confirm { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .confirm .btn { font-size: 13px; padding: 4px 10px; }
+  .score { display: flex; gap: 14px; font-size: 14px; color: var(--muted); } .score b { color: var(--ink); }
+  details.rules { border-top: 1px solid var(--rule); padding-top: 10px; font-size: 14px; }
+  details.rules summary { cursor: pointer; font-weight: 700; }
+  details.rules li { margin: 4px 0; } details.rules ul { padding-left: 1.2em; margin: 8px 0; }
+  /* 四人版（2026-12-30，Gabi：「步步為營可以更新成四個人嗎」） */
+  :root { --c0: #c23a2e; --c1: #f0c22e; --c2: #2e66b8; --c3: #2f8a4c; }
+  .actions { grid-template-columns: 1fr 1fr; }
+  .chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  @media (max-width: 520px) { .chips { grid-template-columns: 1fr 1fr; } }
+  .chip { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 7px; align-items: center; padding: 5px 9px; border: 2px solid var(--rule); border-radius: 10px; background: var(--panel); font-size: 13px; line-height: 1.35; }
+  .chip i { width: 13px; height: 13px; border-radius: 50%; background: var(--c); border: 1px solid rgba(0,0,0,.35); }
+  .chip b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .chip span { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+  .chip.turn, .chip.win { border-color: var(--c); } .chip.turn b::after { content: " ●"; color: var(--jade); }
+  .tray { min-height: 42px; }
+  #netBox input { font: inherit; font-size: 16px; min-width: 0; width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--rule); background: var(--ground); color: var(--ink); }
+  #netBox #code { text-transform: uppercase; letter-spacing: .25em; } #netBox .btn { min-height: 40px; padding-inline: 14px; }
+  #netBox { gap: 10px; } #netBox .sub { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 26px; letter-spacing: .2em; user-select: all; }
+  .mem { display: inline-block; margin: 0 6px 6px 0; padding: 3px 11px; border-radius: 999px; background: var(--jade-soft); font-size: 14px; }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>步步為營</h1>
+    <p>四個人各從一邊出發，先走到對面那一排的人贏。每人有 5 片牆，擋得到所有人。</p>
+    <a class="home" href="./">← 全部遊戲</a>
+  </header>
+  <div class="stage">
+    <div class="chips" id="chips"></div>
+    <div style="position:relative">
+      <svg id="board" viewBox="0 0 640 640" role="img" aria-label="四人步步為營棋盤"></svg>
+      <div class="fx" id="fx" aria-live="assertive"></div>
+    </div>
+    <div class="tray" id="tray"></div>
+  </div>
+  <aside class="panel">
+    <div class="status" aria-live="polite"><div class="msg" id="msg"></div><div class="sub" id="sub"></div></div>
+    <div class="group"><span class="label">人數</span>
+      <div class="seg" id="numSeg"><button data-n="2" aria-pressed="false">2 人</button><button data-n="4" aria-pressed="true">4 人</button></div></div>
+    <div class="group"><span class="label">玩法</span>
+      <div class="seg" id="modeSeg"><button data-mode="local">這支手機玩</button><button data-mode="online">連線，各用各的</button></div></div>
+    <div class="group" id="netBox" hidden></div>
+    <div class="group" id="humOpt"><span class="label">真人幾位（其他由電腦補）</span>
+      <div class="seg" id="humSeg"><button data-h="1">1</button><button data-h="2">2</button><button data-h="3">3</button><button data-h="4">4</button></div></div>
+    <div class="group" id="lvOpt"><span class="label">電腦棋力</span>
+      <div class="seg" id="lvSeg"><button data-lv="0">簡單</button><button data-lv="1">普通</button><button data-lv="2">困難</button></div></div>
+    <div class="actions" id="acts">
+      <button class="btn primary" id="btnNew">新局</button><button class="btn" id="btnUndo">悔棋</button>
+    </div>
+    <div class="confirm" id="confirm" hidden><span id="confirmText"></span><button class="btn primary" id="confirmYes">確定</button><button class="btn" id="confirmNo">取消</button></div>
+    <details class="rules"><summary>玩法說明</summary>
+      <ul>
+        <li>棋盤 9 × 9，四個人各從一邊的正中間出發，<b>先走到對面那一排的人贏</b>，其他三個人都算輸。</li>
+        <li>棋盤邊上的<b>色條</b>是那個顏色的終點。順時針輪流，誰先走由系統抽。</li>
+        <li>每一手二選一：<b>走一步</b>（上下左右一格），或<b>放一片牆</b>。每人 5 片，放下去不能拿回來。</li>
+        <li>牆長兩格，會擋住<b>所有人</b>；不能重疊、不能十字交叉，也<b>不能把任何一個人的路完全封死</b>。</li>
+        <li>碰到相鄰的棋子可以<b>跳過</b>它。它後面是牆、邊界或另一顆棋子時，改成往它的左右兩邊斜跳；一次不能連跳兩顆。</li>
+        <li>完全動不了、也沒有牆可以放的人，這一輪自動跳過。</li>
+        <li>操作：<b>點亮點</b>＝走過去；<b>點兩格之間的溝</b>＝預覽一片牆，再點一次或按「放下」確定，「轉向」換直的／橫的。</li>
+        <li>連線：每個人看到的棋盤都會轉成自己在最下面。有人斷線時，輪到那個人就可以請電腦先代打，回來再接手。</li>
+      </ul>
+    </details>
+  </aside>
+</div>
+
+<script src="ui.js"></script>
+<script>
+/* ───────── 規則與電腦（四人） ─────────
+   格子、牆、棋步字串跟兩人版（quoridor.html）一樣：m40／h12／v12。
+   座位順時針：0 紅（下→上）、1 黃（左→右）、2 藍（上→下）、3 綠（右→左）。 */
+function QENGINE() {
+  const N = 9, M = 8, STEP = [-9, 9, -1, 1];
+  const fresh = first => ({ pos: [76, 36, 4, 44], walls: [5, 5, 5, 5], H: new Uint8Array(64), V: new Uint8Array(64), turn: first || 0 });
+  const clone = s => ({ pos: s.pos.slice(), walls: s.walls.slice(), H: s.H.slice(), V: s.V.slice(), turn: s.turn });
+  const atGoal = (p, x) => p === 0 ? x < 9 : p === 1 ? x % 9 === 8 : p === 2 ? x >= 72 : x % 9 === 0;
+  function open(s, x, d) {
+    const r = (x / N) | 0, c = x % N;
+    if (d === 0) return r > 0 && !(c < M && s.H[(r - 1) * M + c]) && !(c > 0 && s.H[(r - 1) * M + c - 1]);
+    if (d === 1) return r < M && !(c < M && s.H[r * M + c]) && !(c > 0 && s.H[r * M + c - 1]);
+    if (d === 2) return c > 0 && !(r < M && s.V[r * M + c - 1]) && !(r > 0 && s.V[(r - 1) * M + c - 1]);
+    return c < M && !(r < M && s.V[r * M + c]) && !(r > 0 && s.V[(r - 1) * M + c]);
+  }
+  const Q = new Int16Array(81);
+  function distMap(s, p) {
+    const d = new Int8Array(81).fill(-1); let h = 0, t = 0;
+    for (let i = 0; i < N; i++) { const x = p === 0 ? i : p === 1 ? i * 9 + 8 : p === 2 ? 72 + i : i * 9; d[x] = 0; Q[t++] = x; }
+    while (h < t) { const x = Q[h++]; for (let k = 0; k < 4; k++) if (open(s, x, k)) { const y = x + STEP[k]; if (d[y] < 0) { d[y] = d[x] + 1; Q[t++] = y; } } }
+    return d;
+  }
+  const dist = (s, p) => distMap(s, p)[s.pos[p]];
+  const allOpen = s => { for (let p = 0; p < 4; p++) if (dist(s, p) < 0) return false; return true; };
+  function pawnMoves(s, p) {
+    const me = s.pos[p], out = [], add = x => { if (!out.includes(x)) out.push(x); };
+    for (let k = 0; k < 4; k++) {
+      if (!open(s, me, k)) continue;
+      const y = me + STEP[k];
+      if (!s.pos.includes(y)) { add(y); continue; }
+      if (open(s, y, k) && !s.pos.includes(y + STEP[k])) add(y + STEP[k]);
+      else for (const j of (k < 2 ? [2, 3] : [0, 1])) if (open(s, y, j) && !s.pos.includes(y + STEP[j])) add(y + STEP[j]);
+    }
+    return out;
+  }
+  function wallFits(s, o, a) {
+    const r = (a / M) | 0, c = a % M;
+    if (s.H[a] || s.V[a]) return false;
+    return o === 0 ? !((c > 0 && s.H[a - 1]) || (c < M - 1 && s.H[a + 1])) : !((r > 0 && s.V[a - M]) || (r < M - 1 && s.V[a + M]));
+  }
+  function wallLegal(s, o, a) {
+    if (!wallFits(s, o, a)) return false;
+    const A = o ? s.V : s.H; A[a] = 1; const ok = allOpen(s); A[a] = 0; return ok;
+  }
+  function legal(s, m) {
+    const k = m[0], x = +m.slice(1), p = s.turn;
+    if (k === "m") return pawnMoves(s, p).includes(x);
+    return s.walls[p] > 0 && x >= 0 && x < 64 && wallLegal(s, k === "h" ? 0 : 1, x);
+  }
+  function canAct(s, p) {
+    if (pawnMoves(s, p).length) return true;
+    if (s.walls[p] > 0) for (let a = 0; a < 64; a++) if (wallLegal(s, 0, a) || wallLegal(s, 1, a)) return true;
+    return false;
+  }
+  const winner = s => { for (let p = 0; p < 4; p++) if (atGoal(p, s.pos[p])) return p; return -1; };
+  function apply(s, m) {
+    const k = m[0], x = +m.slice(1), p = s.turn;
+    if (k === "m") s.pos[p] = x; else { (k === "h" ? s.H : s.V)[x] = 1; s.walls[p]--; }
+    s.turn = (p + 1) % 4;
+    for (let i = 0; i < 3 && !canAct(s, s.turn); i++) s.turn = (s.turn + 1) % 4;      // 完全動不了 → 跳過
+  }
+  /* 電腦：max-n（每個人都挑對自己最好的）。候選牆＝擋在目前最領先的對手最短路上的牆 */
+  const maps = s => [distMap(s, 0), distMap(s, 1), distMap(s, 2), distMap(s, 3)];
+  const eff = (s, dms, q) => dms[q][s.pos[q]] + ((q - s.turn + 4) % 4) * .25;         // 越快輪到越有利
+  function blockWalls(s, q, dm, steps, add) {
+    let x = s.pos[q];
+    for (let i = 0; i < steps && dm[x] > 0; i++) {
+      let k = 0; while (k < 4 && !(open(s, x, k) && dm[x + STEP[k]] === dm[x] - 1)) k++;
+      if (k > 3) break;
+      const y = x + STEP[k], lo = Math.min(x, y), r = (lo / 9) | 0, c = lo % 9;
+      if (k < 2) { for (let cc = c - 1; cc <= c; cc++) if (cc >= 0 && cc < M) add("h", r * M + cc); }
+      else for (let rr = r - 1; rr <= r; rr++) if (rr >= 0 && rr < M) add("v", rr * M + c);
+      x = y;
+    }
+  }
+  function gen(s, dms, root) {
+    const p = s.turn, md = dms[p], here = md[s.pos[p]];
+    let pm = pawnMoves(s, p).sort((a, b) => md[a] - md[b]);
+    const good = pm.filter(x => md[x] <= here); if (good.length && !root) pm = good.slice(0, 3);
+    const out = pm.map(x => "m" + x);
+    if (s.walls[p] > 0) {
+      const seen = new Set(), add = (k, a) => { const m = k + a; if (!seen.has(m)) { seen.add(m); if (wallFits(s, k === "h" ? 0 : 1, a)) out.push(m); } };
+      const rivals = [0, 1, 2, 3].filter(q => q !== p).sort((a, b) => eff(s, dms, a) - eff(s, dms, b));
+      blockWalls(s, rivals[0], dms[rivals[0]], root ? 8 : 3, add);
+      if (root) blockWalls(s, rivals[1], dms[rivals[1]], 4, add);
+    }
+    return out;
+  }
+  function util(s, dms) {
+    const e = [0, 1, 2, 3].map(q => eff(s, dms, q));
+    return e.map((v, p) => {
+      let mn = 99, sum = 0; for (let q = 0; q < 4; q++) if (q !== p) { mn = Math.min(mn, e[q]); sum += e[q]; }
+      return 10 * (mn - v) + 2 * (sum / 3 - v) + 3 * s.walls[p] - (mn <= 1.75 && mn < v ? 60 : 0);
+    });
+  }
+  let deadline = 0, stop = false, cnt = 0;
+  function maxn(s, dms, depth) {
+    if ((++cnt & 63) === 0 && Date.now() > deadline) stop = true;
+    const w = winner(s); if (w >= 0) return [0, 1, 2, 3].map(p => p === w ? 1e4 + depth : -1e4 - depth);
+    if (depth === 0 || stop) return util(s, dms);
+    let best = null; const p = s.turn;
+    for (const m of gen(s, dms, false)) {
+      const t = clone(s); apply(t, m);
+      const d2 = m[0] === "m" ? dms : maps(t);
+      if (m[0] !== "m" && [0, 1, 2, 3].some(q => d2[q][t.pos[q]] < 0)) continue;
+      const v = maxn(t, d2, depth - 1); if (!best || v[p] > best[p]) best = v;
+      if (stop || best[p] > 9e3) break;
+    }
+    return best || util(s, dms);
+  }
+  function search(s, maxDepth, time) {
+    const p = s.turn, dms = maps(s); deadline = Date.now() + time; stop = false; cnt = 0;
+    const kids = gen(s, dms, true).filter(m => legal(s, m)).map(m => { const t = clone(s); apply(t, m); return { m, t, d: m[0] === "m" ? dms : maps(t), v: 0 }; });
+    if (!kids.length) for (let a = 0; a < 64; a++) for (const k of ["h", "v"]) if (!kids.length && legal(s, k + a)) return { move: k + a, scores: [[k + a, 0]] };
+    let depth = 0;
+    for (let d = 1; d <= maxDepth && kids.length > 1; d++) {
+      const vs = []; for (const k of kids) { vs.push(maxn(k.t, k.d, d - 1)[p] + Math.random() * .5); if (stop) break; }
+      if (stop && d > 1) break;
+      kids.forEach((k, i) => k.v = vs[i] ?? -1e9); kids.sort((a, b) => b.v - a.v); depth = d;
+      if (kids[0].v > 9e3 || stop) break;
+    }
+    return { move: kids[0].m, scores: kids.map(k => [k.m, k.v]), depth };
+  }
+  return { fresh, clone, distMap, dist, pawnMoves, wallFits, wallLegal, legal, canAct, apply, winner, search, allOpen };
+}
+const E = QENGINE(), $ = id => document.getElementById(id);
+const svg = $("board"), NS = "http://www.w3.org/2000/svg", STORE = "quoridor4-v1", ROOM = "quoridor4-room";
+const COL = ["紅", "黃", "藍", "綠"], HSEATS = { 1: [0], 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] }, MAXPLY = 400;
+const LV = [{ depth: 1, time: 300, noise: .3 }, { depth: 2, time: 800, noise: .06 }, { depth: 6, time: 1500, noise: 0 }];
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const SS = { get(k) { try { return JSON.parse(sessionStorage.getItem(k) || "null"); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }, del(k) { try { sessionStorage.removeItem(k); } catch (e) { } } };
+let S = Object.assign({ mode: "local", humans: 1, lv: 1, moves: [], first: (Math.random() * 4) | 0, name: "" }, (() => { try { return JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (e) { return {}; } })());
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { } };
+let ghost = null, pending = null, note = "", stamped = "";
+
+/* ───── 連線：跟特務暗號、拉密同一套，沒有房主 ─────
+   每個人把自己的資料（含整盤棋步）存成公開 MQTT 伺服器的保留訊息，互相訂閱；比較新的局優先，同一局比較長的棋步優先。
+   棋步以外的紀錄：「A2」＝2 號座位改由電腦代打，「T2:pid」＝2 號座位由這個人接手。 */
+const MQTT_LIB = "https://cdn.jsdelivr.net/npm/mqtt@5.14.1/dist/mqtt.min.js";
+const BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+let mqttP = null;
+function loadMqtt() {
+  if (window.mqtt) return Promise.resolve();
+  if (!mqttP) mqttP = new Promise((res, rej) => {
+    const s = document.createElement("script"); s.src = MQTT_LIB; s.async = true;
+    s.onload = () => res(); s.onerror = () => { mqttP = null; s.remove(); rej(new Error("mqtt")); };
+    document.head.appendChild(s);
+  });
+  return mqttP;
+}
+const okLog = l => Array.isArray(l) && l.length <= 700 && l.every(e => typeof e === "string" && /^([mhv]\d{1,2}|A[0-3]|T[0-3]:[a-z0-9]{1,12})$/.test(e));
+const okGame = g => g && Number.isFinite(g.id) && typeof g.by === "string" && (g.lobby || (Array.isArray(g.seats) && g.seats.length === 4 && g.seats.every(x => x === null || typeof x === "string") && [0, 1, 2].includes(g.lv) && [0, 1, 2, 3].includes(g.first)));
+const M = {
+  code: null, cs: [], docs: {}, live: {}, mine: null, timer: 0, fail: false,
+  topic(x) { return `bbx26/quoridor4/${this.code}/p/${x}`; },
+  up() { return this.cs.some(c => c.connected); },
+  join(code) {
+    const saved = SS.get(ROOM);
+    this.code = code; this.docs = {}; this.live = {}; this.fail = false; ghost = null; note = "";
+    this.mine = saved && saved.code === code && saved.doc ? saved.doc : { pid: Math.random().toString(36).slice(2, 10), joined: Date.now(), v: 0, game: null, log: [] };
+    this.docs[this.mine.pid] = this.mine; this.persist(); render(); this.connect(code);
+    clearInterval(this.timer); this.timer = setInterval(() => { this.publish(); render(); }, 8000);
+  },
+  connect(code) {
+    loadMqtt().then(() => {
+      if (this.code !== code || this.cs.length) return;
+      this.fail = false;
+      for (const u of BROKERS) try {
+        const c = window.mqtt.connect(u, { protocolVersion: 4, reconnectPeriod: 3000, connectTimeout: 8000, keepalive: 30, clean: true });
+        c.on("connect", () => c.subscribe(this.topic("+"), () => { if (this.code === code) { this.publish(); render(); } }));
+        c.on("message", (t, buf, pkt) => { if (this.code === code) this.onMsg(t, buf, pkt); });
+        c.on("close", () => render()); c.on("error", () => { });
+        this.cs.push(c);
+      } catch (e) { }
+    }).catch(() => { if (this.code !== code) return; this.fail = true; render(); setTimeout(() => { if (this.code === code) this.connect(code); }, 5000); });
+  },
+  onMsg(t, buf, pkt) {
+    const pid = t.split("/").pop(); if (pid === this.mine.pid) return;
+    if (!buf || !buf.length) { delete this.docs[pid]; delete this.live[pid]; render(); return; }
+    let d; try { d = JSON.parse(String(buf)); } catch (e) { return; }
+    if (!d || d.pid !== pid) return;
+    if (pkt && pkt.retain && Date.now() - d.hb > 6 * 3600e3) return;
+    if (!pkt || !pkt.retain) this.live[pid] = Date.now();
+    if (this.docs[pid] && !(d.v >= this.docs[pid].v)) return;
+    const isNew = !this.docs[pid]; this.docs[pid] = d;
+    if (this.take(d.game, d.log) || (isNew && !(pkt && pkt.retain))) this.publish();
+    render();
+  },
+  take(g, log) {
+    if (!okGame(g) || !okLog(log)) return false;
+    const me = this.mine;
+    if (!me.game || g.id > me.game.id || (g.id === me.game.id && g.by > me.game.by)) { me.game = g; me.log = log; ghost = null; note = ""; return true; }
+    if (g.id !== me.game.id || g.by !== me.game.by) return false;
+    if (log.length > me.log.length || (log.length === me.log.length && JSON.stringify(log) < JSON.stringify(me.log))) { me.log = log; ghost = null; return true; }
+    return false;
+  },
+  here(pid) { const d = this.docs[pid]; return !!d && (pid === this.mine.pid || Date.now() - (this.live[pid] || 0) < 26000 || Math.abs(Date.now() - (d.hb || 0)) < 26000); },
+  members() { return Object.values(this.docs).filter(d => this.here(d.pid)).sort((a, b) => a.joined - b.joined || (a.pid < b.pid ? -1 : 1)); },
+  publish() {
+    const m = this.mine; if (!m) return;
+    m.hb = Date.now(); m.v++; m.name = (S.name || "").trim().slice(0, 8) || "玩家";
+    const s = JSON.stringify(m);
+    for (const c of this.cs) if (c.connected) try { c.publish(this.topic(m.pid), s, { retain: true }); } catch (e) { }
+    this.persist();
+  },
+  persist() { SS.set(ROOM, { code: this.code, doc: this.mine }); },
+  add(e) { if (!this.up()) return false; this.mine.log = [...this.mine.log, e]; this.publish(); return true; },
+  setGame(g) { g.id = Math.max(Date.now(), ((this.mine.game || {}).id || 0) + 1); g.by = this.mine.pid; this.take(g, []); this.publish(); render(); },
+  leave() {
+    const cs = this.cs, tp = this.topic(this.mine.pid);
+    for (const c of cs) try { if (c.connected) c.publish(tp, "", { retain: true }); } catch (e) { }
+    setTimeout(() => cs.forEach(c => { try { c.end(true); } catch (e) { } }), 400);
+    clearInterval(this.timer); this.cs = []; this.code = null; this.docs = {}; this.mine = null; ghost = null; note = ""; SS.del(ROOM); render();
+  },
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || !M.code) return;
+  for (const c of M.cs) if (!c.connected) try { c.reconnect(); } catch (e) { }
+  M.publish(); render();
+});
+
+/* ───── 目前這一盤：由棋步推出來 ───── */
+let V = null;                    // { on, G, seats[], over(-1／0..3／4 和), last, plies, me, lv, key }
+function view() {
+  const online = S.mode === "online", g = online && M.mine && M.mine.game && !M.mine.game.lobby ? M.mine.game : null;
+  const log = online ? (g ? M.mine.log : []) : S.moves;
+  const G = E.fresh(online ? (g ? g.first : 0) : S.first), seats = online ? (g ? g.seats.slice() : [null, null, null, null]) : [0, 1, 2, 3].map(i => HSEATS[S.humans].includes(i) ? "me" : null);
+  let last = null, plies = 0, over = -1, lastBy = -1;
+  for (const e of log) {
+    if (e[0] === "A") { seats[+e[1]] = null; continue; }
+    if (e[0] === "T") { const p = e.slice(3), i = seats.indexOf(p); if (i >= 0) seats[i] = null; seats[+e[1]] = p; continue; }
+    if (over >= 0 || !E.legal(G, e)) continue;
+    lastBy = G.turn; E.apply(G, e); last = e; plies++; over = E.winner(G); if (over < 0 && plies >= MAXPLY) over = 4;
+  }
+  const me = online ? (g ? seats.indexOf(M.mine.pid) : -1) : -1;
+  return { on: !online || !!g, online, G, seats, over, last, lastBy, plies, me, lv: g ? g.lv : S.lv, n: log.length, key: g ? g.id + g.by : "L", solo: !online && S.humans === 1 };
+}
+const myTurn = () => V.on && V.over < 0 && (V.online ? V.me === V.G.turn && M.up() : V.seats[V.G.turn] !== null);
+function seatName(p) {
+  const s = V.seats[p]; if (!V.on) return COL[p];
+  if (s === null) return "電腦";
+  if (V.online) return s === M.mine.pid ? "你" : esc((M.docs[s] || {}).name || "玩家");
+  return V.solo ? "你" : COL[p];
+}
+const nm = p => { const n = seatName(p); return n === COL[p] ? n : `${COL[p]}（${n}）`; };
+function commit(m) {
+  if (V.over >= 0 || !E.legal(V.G, m)) return false;
+  ghost = null;
+  if (V.online) { if (!M.add(m)) return false; } else { S.moves.push(m); save(); }
+  render(); return true;
+}
+
+/* ───── 電腦 ───── */
+let worker = null, aiKey = "";
+try { worker = new Worker(URL.createObjectURL(new Blob([`const E=(${QENGINE.toString()})();onmessage=e=>{const d=e.data;postMessage({key:d.key,r:E.search(d.s,d.depth,d.time)});};`], { type: "text/javascript" }))); } catch (e) { worker = null; }
+const driver = () => { if (!V.online) return true; const g = M.mine.game, hs = [g.by, ...V.seats.filter(Boolean), ...M.members().map(d => d.pid)]; return hs.find(p => M.here(p)) === M.mine.pid; };   // 電腦由一個人的手機負責算
+function maybeAi() {
+  if (!V.on || V.over >= 0 || V.seats[V.G.turn] !== null || !driver() || (V.online && !M.up())) { aiKey = ""; return; }
+  const key = V.key + "|" + V.n; if (key === aiKey) return;
+  aiKey = key; const L = LV[V.lv], t0 = Date.now(), s = E.clone(V.G);
+  const done = r => setTimeout(() => {
+    if (aiKey !== key) return; aiKey = "";
+    if (V.key + "|" + V.n !== key || !V.on || V.seats[V.G.turn] !== null) { maybeAi(); return; }
+    let m = r.move; const ok = r.scores.filter(x => x[1] > r.scores[0][1] - 25 && x[1] > -5000);
+    if (Math.random() < L.noise && ok.length > 1) m = ok[1 + ((Math.random() * (ok.length - 1)) | 0)][0];
+    if (!commit(m)) render();
+  }, Math.max(0, 650 - (Date.now() - t0)));
+  if (worker) { worker.onmessage = e => { if (e.data.key === aiKey) done(e.data.r); }; worker.postMessage({ key, s, depth: L.depth, time: L.time }); }
+  else setTimeout(() => done(E.search(s, Math.min(2, L.depth), 500)), 30);
+}
+
+/* ───── 棋盤（自己永遠在最下面：整個轉 0／90／180／270 度） ───── */
+const PAD = 22, CELL = 54, GAP = 12, PITCH = 66;
+const rotK = () => (V.online && V.me > 0 ? V.me : 0);
+const rot = (k, r, c, m) => k === 0 ? [r, c] : k === 1 ? [m - c, r] : k === 2 ? [m - r, m - c] : [c, m - r];
+const inv = k => (4 - k) % 4;
+const xy = x => { const [r, c] = rot(rotK(), (x / 9) | 0, x % 9, 8); return [PAD + c * PITCH + CELL / 2, PAD + r * PITCH + CELL / 2]; };
+function el(t, a, p) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+function wallRect(o, a) {
+  const k = rotK(), [r, c] = rot(k, (a / 8) | 0, a % 8, 7), vo = k & 1 ? 1 - o : o, L = 2 * CELL + GAP;
+  const mx = PAD + (c + 1) * PITCH - GAP / 2, my = PAD + (r + 1) * PITCH - GAP / 2;
+  return vo === 0 ? { x: mx - L / 2, y: my - GAP / 2 + 1.5, width: L, height: GAP - 3 } : { x: mx - GAP / 2 + 1.5, y: my - L / 2, width: GAP - 3, height: L };
+}
+function draw() {
+  const G = V.G; svg.innerHTML = "";
+  el("rect", { x: 0, y: 0, width: 640, height: 640, fill: "var(--panel)" }, svg);
+  const W = 9 * PITCH - GAP, e0 = PAD - 13, e1 = PAD + W + 5;
+  for (let p = 0; p < 4; p++) {                                       // 終點色條：在自己起點的對面
+    const side = (p - rotK() + 4) % 4;                                // 這個人坐在畫面的哪一邊：0 下 1 左 2 上 3 右
+    const b = side === 0 ? [PAD, e0, W, 8] : side === 2 ? [PAD, e1, W, 8] : side === 1 ? [e1, PAD, 8, W] : [e0, PAD, 8, W];
+    el("rect", { x: b[0], y: b[1], width: b[2], height: b[3], rx: 4, fill: `var(--c${p})`, opacity: V.over < 0 && G.turn === p ? 1 : .5 }, svg);
+  }
+  const act = myTurn(), targets = new Set(act ? E.pawnMoves(G, G.turn) : []);
+  for (let x = 0; x < 81; x++) {
+    const [px, py] = xy(x);
+    el("rect", { x: px - CELL / 2, y: py - CELL / 2, width: CELL, height: CELL, rx: 7, fill: "var(--cell)", stroke: "var(--cell-b)", "stroke-width": 1.5 }, svg);
+    if (targets.has(x)) el("circle", { cx: px, cy: py, r: 11, fill: `var(--c${G.turn})`, stroke: "rgba(0,0,0,.35)", "stroke-width": 1 }, svg);
+  }
+  for (let a = 0; a < 64; a++) for (const o of [0, 1]) if ((o ? G.V : G.H)[a])
+    el("rect", Object.assign({ rx: 3, fill: "var(--wall)", stroke: V.last === (o ? "v" : "h") + a ? "var(--jade)" : "none", "stroke-width": 3 }, wallRect(o, a)), svg);
+  if (ghost && act) {
+    ghost.ok = G.walls[G.turn] > 0 && E.wallLegal(G, ghost.o, ghost.a);
+    el("rect", Object.assign({ rx: 3, fill: ghost.ok ? "var(--jade)" : "var(--accent)", opacity: .7 }, wallRect(ghost.o, ghost.a)), svg);
+  }
+  for (let p = 0; p < 4; p++) {
+    const [px, py] = xy(G.pos[p]);
+    if (V.last && V.last[0] === "m" && V.lastBy === p) el("circle", { cx: px, cy: py, r: 24, fill: "none", stroke: "var(--jade)", "stroke-width": 3 }, svg);
+    el("circle", { cx: px, cy: py, r: 20, fill: `var(--c${p})`, stroke: "rgba(0,0,0,.45)", "stroke-width": 1.5 }, svg);
+    el("text", { x: px, y: py + 7, "text-anchor": "middle", "font-size": 19, "font-weight": 700, fill: p === 1 ? "#2b2208" : "#fff" }, svg).textContent = seatName(p) === "你" ? "你" : COL[p];
+  }
+}
+function chips() {
+  const k = rotK();
+  $("chips").innerHTML = [0, 1, 2, 3].map(i => (i + k) % 4).map(p => {
+    const s = V.seats[p], off = V.online && V.on && s && !M.here(s);
+    return `<div class="chip${V.on && V.over < 0 && V.G.turn === p ? " turn" : ""}${V.over === p ? " win" : ""}" style="--c:var(--c${p})"><i></i><b>${COL[p]}${seatName(p) === COL[p] ? "" : " " + seatName(p)}</b><span>${off ? "離線" : `牆 ${V.G.walls[p]}・剩 ${E.dist(V.G, p)} 步`}</span></div>`;
+  }).join("");
+}
+function tray() {
+  const t = $("tray"); let h = "";
+  if (V.on && V.over < 0) {
+    const p = V.G.turn, s = V.seats[p];
+    if (myTurn()) h = !ghost ? `<span class="hint">點亮點走棋${V.G.walls[p] ? "，點格子中間的溝放牆" : "（牆用完了）"}</span>`
+      : `<span class="hint${ghost.ok ? "" : " bad"}">${ghost.ok ? "放這裡？" : "這裡不能放"}</span><button class="btn" data-act="rot">轉向</button><button class="btn primary" data-act="ok"${ghost.ok ? "" : " disabled"}>放下</button><button class="btn" data-act="x" aria-label="取消">✕</button>`;
+    else if (V.online) {
+      if (s && !M.here(s)) h += `<span class="hint">${nm(p)} 離線了</span><button class="btn" data-act="bot">請電腦先代打</button>`;
+      if (V.me < 0) [0, 1, 2, 3].filter(i => !V.seats[i] || !M.here(V.seats[i])).forEach(i => h += `<button class="btn" data-act="sit" data-p="${i}">接手${COL[i]}</button>`);
+    }
+  }
+  t.innerHTML = `<span class="acts" style="margin:0;flex-wrap:wrap">${h}</span>`;
+}
+const netNote = () => M.fail ? "連不到連線伺服器，重試中…" : !M.up() ? "連線中…" : "";
+let netHtml = "";
+const NICK = `<label class="label" for="nick">你的名字</label><input id="nick" maxlength="8" placeholder="玩家" autocomplete="off">`;
+function netBox() {
+  const box = $("netBox"); box.hidden = S.mode !== "online"; if (box.hidden) return;
+  let h;
+  if (!M.code) h = `${NICK}
+    <button class="btn primary" data-act="create">開新房間</button>
+    <div style="display:flex;gap:8px"><input id="code" maxlength="4" placeholder="房號" aria-label="輸入房號" autocomplete="off" autocapitalize="characters"><button class="btn" data-act="join" style="flex:none;padding:8px 18px">加入</button></div><div class="sub" role="status">${note}</div>`;
+  else {
+    const ms = M.members();
+    h = `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="label">房號</span><b class="code">${M.code}</b><button class="btn" data-act="share">傳邀請連結</button></div>
+      <div>${ms.map(d => `<span class="mem">${esc(d.name || "玩家")}${d.pid === M.mine.pid ? "（你）" : ""}</span>`).join("")}</div>
+      <div class="sub" role="status">${netNote() || note || (V.on ? "" : ms.length >= 4 ? "人到齊了，可以開始" : `目前 ${ms.length} 人，開始時不夠的 ${4 - ms.length} 個由電腦補`)}</div>`;
+    if (!V.on) h += NICK;
+    if (!V.on || V.over >= 0) h += `<button class="btn primary" data-act="start"${M.up() ? "" : " disabled"}>${V.on ? "再來一局（重新抽位子）" : "開始"}</button>`;
+    else h += `<button class="btn" data-act="lobby">結束這盤，回大廳</button>`;
+    h += `<button class="btn" data-act="leave">離開房間</button>`;
+  }
+  if (h !== netHtml) { netHtml = h; const a = document.activeElement, id = a && box.contains(a) && a.id, val = id && a.value; box.innerHTML = h; if ($("nick")) $("nick").value = S.name; if (id && $(id)) { $(id).value = val; $(id).focus(); } }
+}
+function render() {
+  V = view(); draw(); chips(); tray(); netBox();
+  const pr = (sel, at, val) => document.querySelectorAll(sel + " button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset[at] === String(val))));
+  pr("#modeSeg", "mode", S.mode); pr("#humSeg", "h", S.humans); pr("#lvSeg", "lv", S.lv);
+  $("humOpt").hidden = $("acts").hidden = V.online; $("btnUndo").disabled = !S.moves.length;
+  $("lvOpt").hidden = V.online ? V.on && V.over < 0 : S.humans === 4;
+  const p = V.G.turn;
+  $("msg").textContent = !V.on ? (M.code ? "等大家進來，按「開始」" : "開房間，或輸入朋友的房號")
+    : V.over === 4 ? "太久沒分出勝負，和局" : V.over >= 0 ? "" : myTurn() ? (V.online || V.solo ? "輪到你" : `輪到${COL[p]}`) : "";
+  if (V.on && V.over < 4 && !$("msg").textContent) $("msg").innerHTML = V.over >= 0 ? `${nm(V.over)}贏了` : V.seats[p] === null ? `${COL[p]}（電腦）思考中…` : `等${nm(p)}下…`;
+  $("sub").textContent = V.on ? (V.online && V.me < 0 ? "你在觀戰" : V.over < 0 ? `第 ${V.plies + 1} 手` : V.online ? "" : "按「新局」再來一盤") : "";
+  const sk = V.on && V.over >= 0 ? V.key + V.over + V.n : "";
+  if (sk !== stamped) {
+    stamped = sk;
+    $("fx").innerHTML = sk ? `<div class="stamp"><span class="big">${V.over === 4 ? "和局" : COL[V.over] + "贏"}</span>${V.over < 4 && seatName(V.over) !== COL[V.over] ? `<span class="small">${seatName(V.over)}</span>` : ""}</div>` : "";
+  }
+  maybeAi();
+}
+
+/* ───── 操作 ───── */
+function pt(evt) { const q = svg.createSVGPoint(); q.x = evt.clientX; q.y = evt.clientY; return q.matrixTransform(svg.getScreenCTM().inverse()); }
+function hit(q) {
+  const ux = (q.x - PAD + GAP / 2) / PITCH, uy = (q.y - PAD + GAP / 2) / PITCH, k = rotK(), c = Math.floor(ux), r = Math.floor(uy);
+  let x = -1; if (r >= 0 && r < 9 && c >= 0 && c < 9) { const [a, b] = rot(inv(k), r, c, 8); x = a * 9 + b; }
+  const core = Math.abs(ux % 1 - .5) < .3 && Math.abs(uy % 1 - .5) < .3;
+  const gx = Math.round(ux), gy = Math.round(uy), dx = Math.abs(ux - gx), dy = Math.abs(uy - gy), cl = v => Math.max(0, Math.min(7, v));
+  let vo = dy < dx ? 0 : 1; if (ghost && Math.abs(dx - dy) < .08) vo = k & 1 ? 1 - ghost.o : ghost.o;
+  const vr = vo === 0 ? cl(gy - 1) : cl(Math.round(uy - 1)), vc = vo === 0 ? cl(Math.round(ux - 1)) : cl(gx - 1), [a, b] = rot(inv(k), vr, vc, 7);
+  return { x, core, o: k & 1 ? 1 - vo : vo, a: a * 8 + b };
+}
+svg.addEventListener("click", evt => {
+  if (!myTurn()) return;
+  const w = hit(pt(evt)), t = V.G.turn;
+  if (E.pawnMoves(V.G, t).includes(w.x) && (w.core || !V.G.walls[t])) { commit("m" + w.x); return; }
+  if (!V.G.walls[t]) return;
+  if (ghost && ghost.o === w.o && ghost.a === w.a && ghost.ok && !ghost.hover) { place(); return; }
+  if (ghost && ghost.hover && ghost.ok && ghost.o === w.o && ghost.a === w.a && evt.pointerType === "mouse") { place(); return; }
+  ghost = { o: w.o, a: w.a }; render();
+});
+svg.addEventListener("pointermove", evt => {
+  if (evt.pointerType !== "mouse" || !myTurn() || !V.G.walls[V.G.turn]) return;
+  const w = hit(pt(evt));
+  if (w.core && E.pawnMoves(V.G, V.G.turn).includes(w.x)) { if (ghost) { ghost = null; render(); } return; }
+  if (!ghost || ghost.o !== w.o || ghost.a !== w.a) { ghost = { o: w.o, a: w.a, hover: true }; render(); }
+});
+svg.addEventListener("pointerleave", evt => { if (evt.pointerType === "mouse" && ghost && ghost.hover) { ghost = null; render(); } });
+const place = () => { if (ghost && ghost.ok) commit((ghost.o ? "v" : "h") + ghost.a); };
+function ask(text, yes) { pending = yes; $("confirmText").textContent = text; $("confirm").hidden = false; $("confirm").scrollIntoView({ block: "nearest" }); }
+$("confirmYes").onclick = () => { $("confirm").hidden = true; const f = pending; pending = null; if (f) f(); };
+$("confirmNo").onclick = () => { $("confirm").hidden = true; pending = null; };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const ACT = {
+  rot() { if (ghost) { ghost = { o: 1 - ghost.o, a: ghost.a }; render(); } }, ok: place, x() { ghost = null; render(); },
+  create() { M.join(Array.from({ length: 4 }, () => CHARS[(Math.random() * CHARS.length) | 0]).join("")); },
+  join() { const c = $("code").value.trim().toUpperCase(); if (!/^[A-Z0-9]{4}$/.test(c)) { note = "房號是 4 個英文字母或數字"; render(); return; } M.join(c); },
+  share() {
+    const u = new URL(location.href); u.search = ""; u.hash = ""; u.searchParams.set("room", M.code); const url = u.toString();
+    const copy = () => (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => { note = "連結已複製，貼給朋友就好"; }, () => { note = esc(url); }).then(render);
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) navigator.share({ url }).catch(e => { if (e.name !== "AbortError") copy(); }); else copy();
+  },
+  start() { const ps = M.members().slice(0, 4).map(d => d.pid); note = ""; M.setGame({ seats: ps.length === 2 ? (r => [r[0], null, r[1], null])(shuffle(ps)) : shuffle([...ps, null, null, null].slice(0, 4)), lv: S.lv, first: (Math.random() * 4) | 0 }); },
+  lobby() { ask("結束這盤，全部人一起回大廳？", () => M.setGame({ lobby: true })); },
+  leave() { ask("離開這個房間？", () => { if (M.code) M.leave(); }); },
+  bot() { const p = V.G.turn; if (V.seats[p] && !M.here(V.seats[p])) { M.add("A" + p); render(); } },
+  sit(b) { const p = +b.dataset.p; if (V.me < 0 && (!V.seats[p] || !M.here(V.seats[p]))) { M.add(`T${p}:${M.mine.pid}`); render(); } },
+};
+document.querySelector(".wrap").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b && !b.disabled) ACT[b.dataset.act](b); });
+document.querySelector(".wrap").addEventListener("input", e => { if (e.target.id === "nick") { S.name = e.target.value; save(); } });
+document.querySelector(".wrap").addEventListener("change", e => { if (e.target.id === "nick" && M.code) { M.publish(); setTimeout(render, 400); } });   // 晚一點才重畫：不然緊接著按「開始」那一下會落空
+document.querySelector(".wrap").addEventListener("keydown", e => { if (e.target.id === "code" && e.key === "Enter") ACT.join(); });
+function newGame() { S.moves = []; S.first = (Math.random() * 4) | 0; ghost = null; aiKey = ""; save(); render(); }
+$("btnNew").onclick = () => S.moves.length && V.over < 0 ? ask("放棄這盤、重新開始？", newGame) : newGame();
+$("btnUndo").onclick = () => { ghost = null; aiKey = ""; do { S.moves.pop(); V = view(); } while (S.moves.length && V.seats[V.G.turn] === null); save(); render(); };
+const bind = (sel, f) => document.querySelectorAll(sel + " button").forEach(b => b.onclick = () => f(b.dataset));
+bind("#numSeg", d => { if (d.n === "2") location.href = "quoridor.html"; });
+bind("#modeSeg", d => { if (d.mode === S.mode) return; const go = () => { if (M.code) M.leave(); S.mode = d.mode; ghost = null; aiKey = ""; save(); render(); }; if (M.code) ask("離開連線房間？", go); else go(); });
+bind("#humSeg", d => { S.humans = +d.h; ghost = null; aiKey = ""; save(); render(); });
+bind("#lvSeg", d => { S.lv = +d.lv; save(); render(); });
+{
+  const room = (new URLSearchParams(location.search).get("room") || "").toUpperCase(), saved = SS.get(ROOM);
+  if (/^[A-Z0-9]{4}$/.test(room)) { S.mode = "online"; history.replaceState(null, "", location.pathname); M.join(room); }
+  else if (saved && saved.code) { S.mode = "online"; M.join(saved.code); }
+  else render();
+}
+</script>
