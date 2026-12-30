@@ -63,7 +63,7 @@
   details.rules summary { cursor: pointer; font-weight: 700; }
   details.rules li { margin: 4px 0; } details.rules ul { padding-left: 1.2em; margin: 8px 0; }
   /* 四人版（2026-12-30，Gabi：「步步為營可以更新成四個人嗎」） */
-  :root { --c0: #c23a2e; --c1: #f0c22e; --c2: #2e66b8; --c3: #2f8a4c; }
+  :root { --c0: #c23a2e; --c1: #f0c22e; --c2: #2e66b8; --c3: #2f8a4c; --goal: #b8860b; }
   .actions { grid-template-columns: 1fr 1fr; }
   .chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
   @media (max-width: 520px) { .chips { grid-template-columns: 1fr 1fr; } }
@@ -82,7 +82,7 @@
 <div class="wrap">
   <header class="top">
     <h1>步步為營</h1>
-    <p>四個人各從一邊出發，先走到對面那一排的人贏。每人有 5 片牆，擋得到所有人。</p>
+    <p>四個人各從一邊出發，先走到正中間那一格的人贏。每人有 5 片牆，擋得到所有人。</p>
     <a class="home" href="./">← 全部遊戲</a>
   </header>
   <div class="stage">
@@ -110,8 +110,8 @@
     <div class="confirm" id="confirm" hidden><span id="confirmText"></span><button class="btn primary" id="confirmYes">確定</button><button class="btn" id="confirmNo">取消</button></div>
     <details class="rules"><summary>玩法說明</summary>
       <ul>
-        <li>棋盤 9 × 9，四個人各從一邊的正中間出發，<b>先走到對面那一排的人贏</b>，其他三個人都算輸。</li>
-        <li>棋盤邊上的<b>色條</b>是那個顏色的終點。順時針輪流，誰先走由系統抽。</li>
+        <li>棋盤 9 × 9，四個人各從一邊的正中間出發，<b>先走到正中間那一格（★）的人贏</b>，其他三個人都算輸。</li>
+        <li>順時針輪流，誰先走由系統抽。</li>
         <li>每一手二選一：<b>走一步</b>（上下左右一格），或<b>放一片牆</b>。每人 5 片，放下去不能拿回來。</li>
         <li>牆長兩格，會擋住<b>所有人</b>；不能重疊、不能十字交叉，也<b>不能把任何一個人的路完全封死</b>。</li>
         <li>碰到相鄰的棋子可以<b>跳過</b>它。它後面是牆、邊界或另一顆棋子時，改成往它的左右兩邊斜跳；一次不能連跳兩顆。</li>
@@ -127,12 +127,12 @@
 <script>
 /* ───────── 規則與電腦（四人） ─────────
    格子、牆、棋步字串跟兩人版（quoridor.html）一樣：m40／h12／v12。
-   座位順時針：0 紅（下→上）、1 黃（左→右）、2 藍（上→下）、3 綠（右→左）。 */
+   座位順時針：0 紅（下）、1 黃（左）、2 藍（上）、3 綠（右）。終點＝正中間 40（12-30 Gabi：「四個人應該是要中間勝利」）。 */
 function QENGINE() {
   const N = 9, M = 8, STEP = [-9, 9, -1, 1];
   const fresh = first => ({ pos: [76, 36, 4, 44], walls: [5, 5, 5, 5], H: new Uint8Array(64), V: new Uint8Array(64), turn: first || 0 });
   const clone = s => ({ pos: s.pos.slice(), walls: s.walls.slice(), H: s.H.slice(), V: s.V.slice(), turn: s.turn });
-  const atGoal = (p, x) => p === 0 ? x < 9 : p === 1 ? x % 9 === 8 : p === 2 ? x >= 72 : x % 9 === 0;
+  const GOAL = 40;
   function open(s, x, d) {
     const r = (x / N) | 0, c = x % N;
     if (d === 0) return r > 0 && !(c < M && s.H[(r - 1) * M + c]) && !(c > 0 && s.H[(r - 1) * M + c - 1]);
@@ -141,14 +141,14 @@ function QENGINE() {
     return c < M && !(r < M && s.V[r * M + c]) && !(r > 0 && s.V[(r - 1) * M + c]);
   }
   const Q = new Int16Array(81);
-  function distMap(s, p) {
+  function distMap(s) {
     const d = new Int8Array(81).fill(-1); let h = 0, t = 0;
-    for (let i = 0; i < N; i++) { const x = p === 0 ? i : p === 1 ? i * 9 + 8 : p === 2 ? 72 + i : i * 9; d[x] = 0; Q[t++] = x; }
+    d[GOAL] = 0; Q[t++] = GOAL;
     while (h < t) { const x = Q[h++]; for (let k = 0; k < 4; k++) if (open(s, x, k)) { const y = x + STEP[k]; if (d[y] < 0) { d[y] = d[x] + 1; Q[t++] = y; } } }
     return d;
   }
-  const dist = (s, p) => distMap(s, p)[s.pos[p]];
-  const allOpen = s => { for (let p = 0; p < 4; p++) if (dist(s, p) < 0) return false; return true; };
+  const dist = (s, p) => distMap(s)[s.pos[p]];
+  const allOpen = s => { const d = distMap(s); return s.pos.every(x => d[x] >= 0); };
   function pawnMoves(s, p) {
     const me = s.pos[p], out = [], add = x => { if (!out.includes(x)) out.push(x); };
     for (let k = 0; k < 4; k++) {
@@ -179,7 +179,7 @@ function QENGINE() {
     if (s.walls[p] > 0) for (let a = 0; a < 64; a++) if (wallLegal(s, 0, a) || wallLegal(s, 1, a)) return true;
     return false;
   }
-  const winner = s => { for (let p = 0; p < 4; p++) if (atGoal(p, s.pos[p])) return p; return -1; };
+  const winner = s => { for (let p = 0; p < 4; p++) if (s.pos[p] === GOAL) return p; return -1; };
   function apply(s, m) {
     const k = m[0], x = +m.slice(1), p = s.turn;
     if (k === "m") s.pos[p] = x; else { (k === "h" ? s.H : s.V)[x] = 1; s.walls[p]--; }
@@ -187,7 +187,7 @@ function QENGINE() {
     for (let i = 0; i < 3 && !canAct(s, s.turn); i++) s.turn = (s.turn + 1) % 4;      // 完全動不了 → 跳過
   }
   /* 電腦：max-n（每個人都挑對自己最好的）。候選牆＝擋在目前最領先的對手最短路上的牆 */
-  const maps = s => [distMap(s, 0), distMap(s, 1), distMap(s, 2), distMap(s, 3)];
+  const maps = s => { const d = distMap(s); return [d, d, d, d]; };
   const eff = (s, dms, q) => dms[q][s.pos[q]] + ((q - s.turn + 4) % 4) * .25;         // 越快輪到越有利
   function blockWalls(s, q, dm, steps, add) {
     let x = s.pos[q];
@@ -251,7 +251,7 @@ function QENGINE() {
   return { fresh, clone, distMap, dist, pawnMoves, wallFits, wallLegal, legal, canAct, apply, winner, search, allOpen };
 }
 const E = QENGINE(), $ = id => document.getElementById(id);
-const svg = $("board"), NS = "http://www.w3.org/2000/svg", STORE = "quoridor4-v1", ROOM = "quoridor4-room";
+const svg = $("board"), NS = "http://www.w3.org/2000/svg", STORE = "quoridor4-v2", ROOM = "quoridor4c-room";
 const COL = ["紅", "黃", "藍", "綠"], HSEATS = { 1: [0], 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] }, MAXPLY = 400;
 const LV = [{ depth: 1, time: 300, noise: .3 }, { depth: 2, time: 800, noise: .06 }, { depth: 6, time: 1500, noise: 0 }];
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -280,7 +280,7 @@ const okLog = l => Array.isArray(l) && l.length <= 700 && l.every(e => typeof e 
 const okGame = g => g && Number.isFinite(g.id) && typeof g.by === "string" && (g.lobby || (Array.isArray(g.seats) && g.seats.length === 4 && g.seats.every(x => x === null || typeof x === "string") && [0, 1, 2].includes(g.lv) && [0, 1, 2, 3].includes(g.first)));
 const M = {
   code: null, cs: [], docs: {}, live: {}, mine: null, timer: 0, fail: false,
-  topic(x) { return `bbx26/quoridor4/${this.code}/p/${x}`; },
+  topic(x) { return `bbx26/quoridor4c/${this.code}/p/${x}`; },
   up() { return this.cs.some(c => c.connected); },
   join(code) {
     const saved = SS.get(ROOM);
@@ -412,16 +412,11 @@ function wallRect(o, a) {
 function draw() {
   const G = V.G; svg.innerHTML = "";
   el("rect", { x: 0, y: 0, width: 640, height: 640, fill: "var(--panel)" }, svg);
-  const W = 9 * PITCH - GAP, e0 = PAD - 13, e1 = PAD + W + 5;
-  for (let p = 0; p < 4; p++) {                                       // 終點色條：在自己起點的對面
-    const side = (p - rotK() + 4) % 4;                                // 這個人坐在畫面的哪一邊：0 下 1 左 2 上 3 右
-    const b = side === 0 ? [PAD, e0, W, 8] : side === 2 ? [PAD, e1, W, 8] : side === 1 ? [e1, PAD, 8, W] : [e0, PAD, 8, W];
-    el("rect", { x: b[0], y: b[1], width: b[2], height: b[3], rx: 4, fill: `var(--c${p})`, opacity: V.over < 0 && G.turn === p ? 1 : .5 }, svg);
-  }
   const act = myTurn(), targets = new Set(act ? E.pawnMoves(G, G.turn) : []);
   for (let x = 0; x < 81; x++) {
     const [px, py] = xy(x);
-    el("rect", { x: px - CELL / 2, y: py - CELL / 2, width: CELL, height: CELL, rx: 7, fill: "var(--cell)", stroke: "var(--cell-b)", "stroke-width": 1.5 }, svg);
+    el("rect", { x: px - CELL / 2, y: py - CELL / 2, width: CELL, height: CELL, rx: 7, fill: x === 40 ? "var(--goal)" : "var(--cell)", stroke: x === 40 ? "#fff3c4" : "var(--cell-b)", "stroke-width": x === 40 ? 3 : 1.5 }, svg);
+    if (x === 40 && !targets.has(x)) el("text", { x: px, y: py + 11, "text-anchor": "middle", "font-size": 32, fill: "#fff3c4" }, svg).textContent = "★";
     if (targets.has(x)) el("circle", { cx: px, cy: py, r: 11, fill: `var(--c${G.turn})`, stroke: "rgba(0,0,0,.35)", "stroke-width": 1 }, svg);
   }
   for (let a = 0; a < 64; a++) for (const o of [0, 1]) if ((o ? G.V : G.H)[a])
