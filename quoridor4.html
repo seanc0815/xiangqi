@@ -115,6 +115,7 @@
         <li>每一手二選一：<b>走一步</b>（上下左右一格），或<b>放一片牆</b>。每人 5 片，放下去不能拿回來。</li>
         <li>牆長兩格，會擋住<b>所有人</b>；不能重疊、不能十字交叉，也<b>不能把任何一個人的路完全封死</b>。</li>
         <li>碰到相鄰的棋子可以<b>跳過</b>它。它後面是牆、邊界或另一顆棋子時，改成往它的左右兩邊斜跳；一次不能連跳兩顆。</li>
+        <li>牆的顏色＝放牆的人；最新放的那片有亮框。</li>
         <li>完全動不了、也沒有牆可以放的人，這一輪自動跳過。</li>
         <li>操作：<b>點亮點</b>＝走過去；<b>點兩格之間的溝</b>＝預覽一片牆，再點一次或按「放下」確定，「轉向」換直的／橫的。</li>
         <li>連線：每個人看到的棋盤都會轉成自己在最下面。有人斷線時，輪到那個人就可以請電腦先代打，回來再接手。</li>
@@ -353,15 +354,16 @@ function view() {
   const online = S.mode === "online", g = online && M.mine && M.mine.game && !M.mine.game.lobby ? M.mine.game : null;
   const log = online ? (g ? M.mine.log : []) : S.moves;
   const G = E.fresh(online ? (g ? g.first : 0) : S.first), seats = online ? (g ? g.seats.slice() : [null, null, null, null]) : [0, 1, 2, 3].map(i => HSEATS[S.humans].includes(i) ? "me" : null);
+  const own = {};                                                    // 哪片牆是誰放的（12-30 Gabi：「牆壁可以加顏色嗎」）
   let last = null, plies = 0, over = -1, lastBy = -1;
   for (const e of log) {
     if (e[0] === "A") { seats[+e[1]] = null; continue; }
     if (e[0] === "T") { const p = e.slice(3), i = seats.indexOf(p); if (i >= 0) seats[i] = null; seats[+e[1]] = p; continue; }
     if (over >= 0 || !E.legal(G, e)) continue;
-    lastBy = G.turn; E.apply(G, e); last = e; plies++; over = E.winner(G); if (over < 0 && plies >= MAXPLY) over = 4;
+    lastBy = G.turn; if (e[0] !== "m") own[e] = G.turn; E.apply(G, e); last = e; plies++; over = E.winner(G); if (over < 0 && plies >= MAXPLY) over = 4;
   }
   const me = online ? (g ? seats.indexOf(M.mine.pid) : -1) : -1;
-  return { on: !online || !!g, online, G, seats, over, last, lastBy, plies, me, lv: g ? g.lv : S.lv, n: log.length, key: g ? g.id + g.by : "L", solo: !online && S.humans === 1 };
+  return { on: !online || !!g, online, G, own, seats, over, last, lastBy, plies, me, lv: g ? g.lv : S.lv, n: log.length, key: g ? g.id + g.by : "L", solo: !online && S.humans === 1 };
 }
 const myTurn = () => V.on && V.over < 0 && (V.online ? V.me === V.G.turn && M.up() : V.seats[V.G.turn] !== null);
 function seatName(p) {
@@ -420,7 +422,7 @@ function draw() {
     if (targets.has(x)) el("circle", { cx: px, cy: py, r: 11, fill: `var(--c${G.turn})`, stroke: "rgba(0,0,0,.35)", "stroke-width": 1 }, svg);
   }
   for (let a = 0; a < 64; a++) for (const o of [0, 1]) if ((o ? G.V : G.H)[a])
-    el("rect", Object.assign({ rx: 3, fill: "var(--wall)", stroke: V.last === (o ? "v" : "h") + a ? "var(--jade)" : "none", "stroke-width": 3 }, wallRect(o, a)), svg);
+    el("rect", Object.assign({ rx: 3, fill: `var(--c${V.own[(o ? "v" : "h") + a]})`, stroke: V.last === (o ? "v" : "h") + a ? "var(--ink)" : "rgba(0,0,0,.45)", "stroke-width": V.last === (o ? "v" : "h") + a ? 3 : 1 }, wallRect(o, a)), svg);
   if (ghost && act) {
     ghost.ok = G.walls[G.turn] > 0 && E.wallLegal(G, ghost.o, ghost.a);
     el("rect", Object.assign({ rx: 3, fill: ghost.ok ? "var(--jade)" : "var(--accent)", opacity: .7 }, wallRect(ghost.o, ghost.a)), svg);

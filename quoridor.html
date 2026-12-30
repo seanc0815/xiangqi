@@ -364,10 +364,11 @@ function draw() {
     if (t) el("circle", { cx: cx(c), cy: cy(r), r: 10, fill: G.turn === 0 ? "var(--p1)" : "var(--p2)", opacity: .55 }, svg);
   }
   // 上一手標記
-  const last = S.moves[S.moves.length - 1];
+  const last = S.moves[S.moves.length - 1], own = {};      // 牆的顏色＝放牆的人（12-30 Gabi：「牆壁可以加顏色嗎」）；兩人輪流，所以看第幾手
+  S.moves.forEach((m, i) => { if (m[0] !== "m") own[m] = i % 2; });
   for (let a = 0; a < 64; a++) for (const o of [0, 1]) if ((o ? G.V : G.H)[a]) {
     const R = wallRect(o, a), isLast = last === (o ? "v" : "h") + a;
-    el("rect", Object.assign({ rx: 3, fill: "var(--wall)", stroke: isLast ? "var(--jade)" : "none", "stroke-width": 3 }, R), svg);
+    el("rect", Object.assign({ rx: 3, fill: `var(--p${own[(o ? "v" : "h") + a] + 1})`, stroke: isLast ? "var(--ink)" : "rgba(0,0,0,.45)", "stroke-width": isLast ? 3 : 1 }, R), svg);
   }
   if (ghost && canAct) {
     const ok = G.walls[G.turn] > 0 && E.wallLegal(G, ghost.o, ghost.a);
@@ -398,7 +399,7 @@ function trays() {
         : `<span class="hint${ghost.ok ? "" : " bad"}">${ghost.ok ? "" : "不能放"}</span><button class="btn" data-act="rot">轉向</button>`
           + `<button class="btn primary" data-act="ok"${ghost.ok ? "" : " disabled"}>放下</button><button class="btn" data-act="x" aria-label="取消">✕</button>`;
     }
-    t.innerHTML = `<span class="who" style="color:var(--p${p + 1})">${who}</span><span>牆 ${G.walls[p]}</span><span class="sticks">${Array.from({ length: 10 }, (_, i) => `<span class="stick${i >= G.walls[p] ? " used" : ""}"></span>`).join("")}</span><span class="acts">${acts}</span>`;
+    t.innerHTML = `<span class="who" style="color:var(--p${p + 1})">${who}</span><span>牆 ${G.walls[p]}</span><span class="sticks">${Array.from({ length: 10 }, (_, i) => `<span class="stick${i >= G.walls[p] ? " used" : ""}" style="background:var(--p${p + 1})"></span>`).join("")}</span><span class="acts">${acts}</span>`;
     t.style.transform = face && id === "trayTop" ? "rotate(180deg)" : "";
   }
 }
