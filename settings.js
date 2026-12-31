@@ -127,6 +127,7 @@
       }
     }
     if (r == null) { r = s; if (ZH.test(s)) BX.miss.add(s); }
+    r = r.replace(/\bYou (wins|is|has|was)\b/g, (_, w) => "You " + { wins: "win", is: "are", has: "have", was: "were" }[w]).replace(/^You to move\b/, "Your turn");
     cache.set(s, r); return r;
   }
   const tr = BX.tr = s => {
