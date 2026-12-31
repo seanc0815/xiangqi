@@ -42,8 +42,8 @@
     .sort((a, b) => a.matches(".group") - b.matches(".group"));   // 暗棋「被吃掉的子」也貼著棋盤
   const allSet = pick(".group").filter(el => el.id !== "netBox" && el.querySelector(".seg"));   // 有選項按鈕的才是設定（棋譜、被吃掉的子不算）
   // 12-31（Gabi：「有些遊戲的設定也可以額外按一個設定去調整參數 不然好雜」）：畫面上只留「怎麼玩、幾個人」，其他參數搬進 ⚙ 面板（settings.js）
-  const setEls = window.BX ? allSet.filter(el => el.querySelector("#modeSeg, #numSeg, #humSeg, #countSeg, #varSeg")) : allSet;
-  if (window.BX) { const ps = allSet.filter(el => !setEls.includes(el)); if (ps.length) { window.BX.add(ps); window.BX.row(document.getElementById("netBox") || setEls[setEls.length - 1]); } }
+  const setEls = window.BX ? [] : allSet;   // 玩法、人數在開始畫面選（start.js），其他都在 ⚙
+  if (window.BX) { const ps = allSet.filter(el => !el.querySelector("#modeSeg, #numSeg")); if (ps.length) { window.BX.add(ps); window.BX.row(document.getElementById("netBox")); } }
 
   let on = false;
   function apply() {

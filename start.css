@@ -1,0 +1,44 @@
+/* 開始畫面：遊戲自己的顏色＋圖，下面一列一個選擇 */
+.st-gone { display: none !important; }
+html.st-on, html.st-on body { overflow: hidden; }
+.st { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: var(--ground); color: var(--ink); overscroll-behavior: contain; }
+.st button { font: inherit; cursor: pointer; } .st button:focus-visible { outline: 3px solid var(--jade); outline-offset: 2px; }
+.st-hero { background: var(--band); color: var(--on-band); padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 24px; }
+.st-top { display: flex; justify-content: space-between; align-items: center; max-width: 520px; margin: 0 auto; }
+.st-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px 0 0; border: 0; background: none; color: inherit; font-size: 15px !important; }
+.st-back svg { width: 22px; height: 22px; }
+.st-hero .bx-gear.bx-gear { background: none; color: inherit; }
+.st-id { max-width: 520px; margin: 12px auto 0; display: grid; justify-items: center; gap: 12px; }
+.st-id svg { width: 132px; height: 132px; --panel: transparent; --muted: var(--on-band); }
+.st-id h1 { margin: 0; font: 700 32px/1.2 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; letter-spacing: 0; }
+.st-hero.sm { padding-bottom: 14px; } .st-hero.sm .st-id { margin-top: 0; display: flex; justify-content: center; align-items: center; gap: 10px; }
+.st-hero.sm .st-id svg { width: 48px; height: 48px; } .st-hero.sm .st-id h1 { font-size: 24px; }
+.st-body { max-width: 520px; margin: 0 auto; padding: 20px 16px calc(32px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 10px; }
+.st-body > p { margin: 0 0 8px; text-align: center; color: var(--muted); font-size: 15px; line-height: 1.5; text-wrap: balance; }
+.st-body h2 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
+.st-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 14px; border: 0; border-radius: 16px; background: var(--panel); color: var(--ink); text-align: left; }
+.st-row:active { background: var(--fill); } @media (hover: hover) { .st-row:hover { background: var(--fill); } }
+.st-row i { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--jade-soft); color: var(--jade); }
+.st-row i svg { width: 26px; height: 26px; } .st-row > svg { width: 20px; height: 20px; color: var(--muted); flex: none; }
+.st-row span { flex: 1; min-width: 0; } .st-row b { display: block; font-size: 17px; line-height: 1.3; } .st-row small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; margin-top: 2px; }
+.st-row.on { background: var(--jade); color: var(--on-jade); } .st-row.on i { background: none; color: inherit; } .st-row.on small, .st-row.on > svg { color: inherit; }
+.st-opt { margin-bottom: 12px; } .st-opt .label { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+.st-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; } .st-seg.n6, .st-seg.n5 { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.st-seg button { min-height: 48px; padding: 6px 8px; border: 0; border-radius: 12px; background: var(--panel); color: var(--ink); font-size: 15px; line-height: 1.25; }
+.st-seg button[aria-pressed="true"] { background: var(--jade-soft); box-shadow: inset 0 0 0 2px var(--jade); font-weight: 700; }
+.st .st-start { width: 100%; min-height: 54px; font-size: 17px; font-weight: 700; margin-top: 8px; border-radius: 12px; }
+.st-body > .st-warn { text-align: left; margin: 0; font-size: 14px; color: var(--accent); }
+.st-net > * { display: grid; gap: 12px; } .st-net .note { font-size: 13px; }
+/* 棋盤頁：玩法已經選好了，下面只剩設定和說明 */
+body.has-st details.setup > summary { display: none; } body.has-st details.setup:not(:has(#puzOpts:not([hidden]))) { display: none; }
+body.has-st .bx-row { display: none; }   /* 右上角 ⚙ 就夠了 */
+/* 連線頁：一欄到底，按鈕一樣寬 */
+.st-net > * { padding: 0 !important; border: 0 !important; background: none !important; }
+.st-net #lobby:not([hidden]), .st-net #onlineLobby:not([hidden]), .st-net [data-n="lobby"]:not([hidden]) { display: grid; gap: 12px; }
+.st-net .label { font-size: 14px; color: var(--muted); } .st-net .row { margin: 0 !important; }
+.st-net #nick { width: 100%; box-sizing: border-box; }
+.st-net #btnCreate, .st-net [data-n="create"], .st-net [data-act="create"] { flex: 1 1 100%; width: 100%; min-height: 54px; font-size: 17px; font-weight: 700; border-radius: 12px; }
+.st-net input { min-height: 48px; } .st-net #btnJoin, .st-net [data-n="join"], .st-net [data-act="join"] { min-height: 48px; min-width: 76px; }
+.st-net .seg button { min-height: 44px; }
+body.has-st aside.panel.panel { border-top: 0; padding-top: 0; }
+.st-net [data-act="create"].btn { min-height: 54px !important; }

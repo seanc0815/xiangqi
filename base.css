@@ -1,0 +1,24 @@
+/* base.css — 揪團小館 乾淨簡潔版（Gabi 12-31）：顏色＋設定面板，每一頁都用 */
+:root:root:root {
+  --ground: #f5f6f7; --panel: #ffffff; --ink: #14171a; --muted: #555d66; --rule: #dfe3e7; --fill: #e9ecef;
+  --jade: #0f766e; --on-jade: #ffffff; --jade-soft: #d9efec; --accent: #c43232; --accent-soft: #fbe9e9;
+}
+@media (prefers-color-scheme: dark) {
+  :root:root:root {
+    --ground: #111315; --panel: #1b1e22; --ink: #f2f4f7; --muted: #a0a8b2; --rule: #2e3339; --fill: #262a2f;
+    --jade: #3dbbac; --on-jade: #08201d; --jade-soft: #17423d; --accent: #f06a6a; --accent-soft: #3a2024;
+    color-scheme: dark;
+  }
+}
+/* 右上角設定鈕、設定面板 */
+.bx-gear.bx-gear { width: 44px; height: 44px; border: 0; background: var(--fill); }
+dialog.bx.bx { border: 0; border-radius: 16px; }
+@media (max-width: 600px) { dialog.bx.bx { border-radius: 16px 16px 0 0; } }
+.bx-head.bx-head { padding: 16px 16px 8px; } .bx-head.bx-head b { font-size: 20px; }
+.bx-head.bx-head button { border-radius: 10px; min-height: 44px; color: var(--on-jade); }
+.bx-body.bx-body { gap: 20px; padding-inline: 16px; }
+.bx-lab.bx-lab { font-weight: 500; }
+.bx-lang.bx-lang { border: 0; border-radius: 10px; background: var(--fill); padding: 3px; gap: 3px; overflow: visible; }
+.bx-lang.bx-lang button { border: 0; border-radius: 8px; min-height: 42px; }
+.bx-lang.bx-lang button[aria-pressed="true"] { background: var(--jade-soft); color: var(--ink); }
+.bx-gear.bx-gear[style*="right:16px"] { width: 36px; height: 36px; }   /* 2048：不要壓到分數 */

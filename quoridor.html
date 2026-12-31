@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="揪團小館"><meta name="theme-color" content="#131917"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><script src="settings.js"></script><title>步步為營</title>
+<!doctype html><html data-skin="quoridor" lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="揪團小館"><meta name="theme-color" content="#131917"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><script src="settings.js"></script><title>步步為營</title>
 <style>
   /* 步步為營（Quoridor，2026-10-19，Gabi：「走到對面就贏，但是可以放一根一根的東西來擋路，兩邊都會擋到」） */
   :root {
@@ -64,12 +64,13 @@
   details.rules summary { cursor: pointer; font-weight: 700; }
   details.rules li { margin: 4px 0; } details.rules ul { padding-left: 1.2em; margin: 8px 0; }
 </style>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="start.css"><link rel="stylesheet" href="skins.css">
 
 <div class="wrap">
   <header class="top">
     <h1>步步為營</h1>
     <p>先把棋子走到對面那一排就贏。每人有 10 片牆，可以擋對手的路，但也可能擋到自己。</p>
-    <a class="home" href="./">← 全部棋類</a>
+    <a class="home" href="./">← 全部遊戲</a>
   </header>
   <div class="stage">
     <div class="tray" id="trayTop"></div>
@@ -559,3 +560,5 @@ function onlineOverlay() {
   render(); if (!S.over) maybeAi();
 })();
 </script>
+
+<script src="icons.js"></script><script src="start.js"></script>

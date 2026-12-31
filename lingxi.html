@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="揪團小館"><meta name="theme-color" content="#131917"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><script src="settings.js"></script><title>心有靈犀</title>
+<!doctype html><html data-skin="lingxi" lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="揪團小館"><meta name="theme-color" content="#131917"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><script src="settings.js"></script><title>心有靈犀</title>
 <style>
   /* 心有靈犀（2026-10-30，Gabi：「同時說一個詞，給思考時間，再同時說，直到說的詞一樣」） */
   :root {
@@ -83,12 +83,13 @@
   details.rules summary { cursor: pointer; font-weight: 700; }
   details.rules li { margin: 4px 0; } details.rules ul { padding-left: 1.2em; margin: 8px 0; }
 </style>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="start.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap"><link rel="stylesheet" href="skins.css">
 
 <div class="wrap">
   <header class="top">
     <h1>心有靈犀</h1>
     <p>2～4 個人同時說一個詞，再一起想一個能連起大家的詞，直到全部說出同一個。</p>
-    <a class="home" href="./">← 全部棋類</a>
+    <a class="home" href="./">← 全部遊戲</a>
   </header>
   <div class="stage">
     <div class="play" id="play">
@@ -466,3 +467,5 @@ function renderRoom(st) {
   render();
 })();
 </script>
+
+<script src="icons.js"></script><script src="start.js"></script>

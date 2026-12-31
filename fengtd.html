@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="揪團小館"><meta name="theme-color" content="#131917"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><script src="settings.js"></script><title>烽火對壘</title>
+<!doctype html><html data-skin="fengtd" lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="揪團小館"><meta name="theme-color" content="#131917"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><script src="settings.js"></script><title>烽火對壘</title>
 <style>
   /* 烽火對壘（2026-10-30，Gabi：「塔防的策略遊戲」「對戰的感覺不錯 也可以自己跟電腦打」）
      原創規則：雙方同時出牌（蓋塔守自己的城、派兵打對方），兩邊都按「準備好了」才一起開打；戰鬥是固定公式算出來的，
@@ -86,12 +86,13 @@
   details.rules table { border-collapse: collapse; font-size: 12px; width: 100%; }
   details.rules td, details.rules th { border-bottom: 1px solid var(--rule); padding: 3px 4px; text-align: left; }
 </style>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="start.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap"><link rel="stylesheet" href="skins.css">
 
 <div class="wrap">
   <header class="top">
     <h1>烽火對壘</h1>
     <p>卡牌塔防對戰：蓋塔守自己的城，也派兵去打對方。雙方同時出牌，都準備好才一起開打，先把對方城牆打到 0 的贏。</p>
-    <a class="home" href="./">← 全部棋類</a>
+    <a class="home" href="./">← 全部遊戲</a>
   </header>
   <div class="stage">
     <div class="bar" id="bar"></div>
@@ -686,7 +687,7 @@ function render() {
   document.querySelectorAll("#viewSeg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === UI.view)));
   $("aiOpts").hidden = S.mode !== "ai";
   $("netBox").hidden = S.mode !== "online";
-  $("score").innerHTML = S.mode === "ai" ? `<span>勝 <b>${S.score.w}</b></span><span>敗 <b>${S.score.l}</b></span><span>和 <b>${S.score.d}</b></span>` : "";
+  $("score").innerHTML = S.mode === "ai" ? `<span>勝場 <b>${S.score.w}</b></span><span>敗場 <b>${S.score.l}</b></span><span>和 <b>${S.score.d}</b></span>` : "";
   drawBar();
   const planning = !UI.anim && !O, mine = submitted(m), canPlan = planning && !mine && UI.view === "me";
   const { P, ok } = preview();
@@ -736,7 +737,7 @@ function render() {
     const sb = document.createElement("button"); sb.className = "btn"; sb.textContent = `賣掉（+${Math.floor(t.inv * 7 / 10)}）`;
     sb.onclick = () => { if (tryAct({ a: "s", i: UI.tw })) { UI.tw = null; render(); } }; info.appendChild(sb);
   } else if (canPlan) {
-    info.innerHTML = P.rd === 1 ? `<span><b>第 1 回合是準備回合</b>：雙方都還不能派兵，先選卡、蓋塔。綠色的塔點空地蓋下去。</span>` : `<span>選一張牌：綠色的塔點空地蓋，紅色的兵派去打對手，黃色是計策。點自己的塔可以升級或賣掉。</span>`;
+    info.innerHTML = P.rd === 1 ? `<span><b>第 1 回合是準備回合</b>。雙方都還不能派兵，先選卡、蓋塔。綠色的塔點空地蓋下去。</span>` : `<span>選一張牌：綠色的塔點空地蓋，紅色的兵派去打對手，黃色是計策。點自己的塔可以升級或賣掉。</span>`;
     const kb = document.createElement("button"); kb.className = "btn"; kb.textContent = `兵營 ${P.bar} 級 → 升級（${barCost(P)} 金）`; kb.title = `派出去的兵血量永久 +${TUNE.bar}%`;
     kb.disabled = P.gold < barCost(P); kb.onclick = () => { if (tryAct({ a: "k" })) { sndPlace(); toast(`兵營 ${P.bar + 1} 級：你的兵血量 +${TUNE.bar * (P.bar + 1)}%`); render(); } }; info.appendChild(kb);
   }
@@ -894,3 +895,5 @@ $("btnGiveUp").onclick = () => {
   if (over()) finish(); else render();
 })();
 </script>
+
+<script src="icons.js"></script><script src="start.js"></script>

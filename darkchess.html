@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="揪團小館"><meta name="theme-color" content="#131917"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><script src="settings.js"></script><title>暗棋</title>
+<!doctype html><html data-skin="darkchess" lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="揪團小館"><meta name="theme-color" content="#131917"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><script src="settings.js"></script><title>暗棋</title>
 <style>
   :root {
     --ground: #e7ece4; --panel: #f5f7f2; --ink: #1d2723; --muted: #5d6b64; --rule: #cbd4cb;
@@ -52,12 +52,13 @@
     background: radial-gradient(circle at 35% 30%, #f7ecd2, #e2cc9c); border: 1.5px solid #8c6a3b; }
   .chip.r { color: #b0261d; } .chip.k { color: #1b1d1c; }
 </style>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="theme.css"><link rel="stylesheet" href="start.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&display=swap"><link rel="stylesheet" href="skins.css">
 
 <div class="wrap">
   <header class="top">
     <h1>暗棋</h1>
     <p>翻棋：32 顆象棋全部蓋著放在半張棋盤上，翻開才知道是什麼。第一顆翻到的顏色就是你的。</p>
-    <a class="home" href="./">← 全部棋類</a>
+    <a class="home" href="./">← 全部遊戲</a>
   </header>
   <div class="stage">
     <svg id="board" viewBox="0 0 640 340" role="img" aria-label="暗棋棋盤"></svg>
@@ -436,3 +437,5 @@ function onlineOverlay() {
   render(); if (!S.over) maybeAi();
 })();
 </script>
+
+<script src="icons.js"></script><script src="start.js"></script>

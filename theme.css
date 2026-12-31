@@ -1,0 +1,46 @@
+/* theme.css — 遊戲頁：少框、少線、一個重點色。只改外觀，不改位置和規則 */
+:root { --f-display: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+/* 頁首 */
+header.top.top h1, .top > h1 { font-family: inherit; font-weight: 700; letter-spacing: 0; font-size: 24px; line-height: 1.2; }
+header.top.top { align-items: center; gap: 8px; }
+header.top.top > p { display: none; }
+.top > h1 small { font-size: 14px; font-weight: 400; color: var(--muted); display: block; }
+a.home.home, a.back.back, a.pill.pill { border: 0; background: none; padding: 10px 8px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; font-size: 14px; color: var(--muted); }
+.top a.pill, .top a.back { margin-left: auto; }
+nav.switch.switch { border: 0; overflow: visible; } nav.switch.switch a { border: 0; background: none; padding: 10px 8px; }
+.iconbtn { border: 0; background: var(--fill); width: 44px; height: 44px; }
+/* 外框拿掉：設定區直接放在頁面上 */
+aside.panel.panel { background: none; border: 0; border-radius: 0; padding: 0; gap: 20px; }
+@media (max-width: 900px) { aside.panel.panel { border-top: 1px solid var(--rule); padding-top: 16px; } }
+.label { font-size: 13px; letter-spacing: 0; }
+/* 選項 */
+.seg:has(> button:not(.chip)) { border: 0; border-radius: 10px; background: var(--fill); padding: 3px; gap: 3px; overflow: visible; }
+.seg > button:not(.chip) { border: 0 !important; border-radius: 8px; min-height: 38px; color: var(--muted); }
+.seg > button:not(.chip)[aria-pressed="true"] { background: var(--jade-soft); color: var(--ink); font-weight: 700; }
+.chip:is(button) { border: 0; background: var(--fill); }
+.chip:is(button)[aria-pressed="true"] { background: var(--jade-soft); box-shadow: inset 0 0 0 2px var(--jade); }
+.bx-row.bx-row { border: 0; background: none; padding: 8px 0; }
+/* 按鈕 */
+.btn { border: 0; background: var(--fill); border-radius: 10px; min-height: 44px; }
+.btn.small, .confirm .btn { min-height: 40px; padding-inline: 14px; }
+.btn.primary, .btn.go { background: var(--jade); color: var(--on-jade); font-weight: 700; }
+button.big { border: 0; border-radius: 10px; background: var(--fill); }
+button.big.go { background: var(--jade); color: var(--on-jade); }
+.actions { gap: 8px; }
+.step button { border: 0; background: var(--fill); }
+/* 輸入框 */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, .txt { border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); min-height: 44px; box-sizing: border-box; }
+/* 棋盤：不要陰影 */
+svg#board.board, svg#board { box-shadow: none; }
+.rack { box-shadow: none; } .table { background: var(--felt, var(--fill)); }
+/* 結束卡、清單、題目卡 */
+.endcard { border: 0; border-radius: 16px; padding: 16px; } .endcard .big { font-family: inherit; font-weight: 700; font-size: 24px; color: var(--ink); background: none; }
+.promo div { border: 0; border-radius: 16px; }
+.row:is(button) , .words button { border-color: transparent; background: var(--panel); }
+.pl { border-color: transparent; }
+details.rules.rules { border-top: 1px solid var(--rule); padding-top: 12px; }
+summary { min-height: 28px; } .status .msg { font-size: 18px; }
+body header.top.top.top h1.h1, body header.top.top.top h1 { font-size: 24px; }
+.btn { padding-inline: 12px; }
+.screen > .top.top h1, main .top.top h1 { font-size: 24px; }
+.fx { --accent: #c43232; }   /* 勝負大字：深色模式也用深一點的紅 */

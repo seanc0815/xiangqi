@@ -3,57 +3,38 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
-  /* 棋類首頁（2026-10-13，Gabi：「做一個棋類統整，打開的時候有一個首頁可以選要玩什麼棋」） */
-  :root {
-    --ground: #e7ece4; --panel: #f5f7f2; --ink: #1d2723; --muted: #5d6b64; --rule: #cbd4cb;
-    --jade: #2e7a67; --jade-soft: rgba(46, 122, 103, .16); --accent: #b0261d;
-    --wood-a: #e1bd84; --wood-b: #c9995a; --grid: #5b3c1c;
-    --f-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --ground: #131917; --panel: #1b2320; --ink: #e2e9e4; --muted: #95a59d; --rule: #2b3732;
-      --jade: #5fb59d; --jade-soft: rgba(95, 181, 157, .18); --accent: #e0574b;
-      --wood-a: #d3ad74; --wood-b: #b98a4f; --grid: #4d3216;
-      color-scheme: dark;
-    }
-  }
-  :root[data-theme="dark"] {
-    --ground: #131917; --panel: #1b2320; --ink: #e2e9e4; --muted: #95a59d; --rule: #2b3732;
-    --jade: #5fb59d; --jade-soft: rgba(95, 181, 157, .18); --accent: #e0574b;
-    --wood-a: #d3ad74; --wood-b: #b98a4f; --grid: #4d3216;
-    color-scheme: dark;
-  }
+  /* 首頁（12-31 Gabi：「乾淨簡潔一點」）：一格＝圖＋名字＋最多一行短字 */
   [hidden] { display: none !important; }
   html, body { background: var(--ground); color: var(--ink); }
-  body { font-family: var(--f-body); font-size: 15px; line-height: 1.55; padding-inline: 16px; padding-block: 22px 32px; margin: 0; }
-  .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 22px; }
-  header h1 { font-weight: 900; font-size: clamp(38px, 9vw, 56px); line-height: 1.1; margin: 0; }
-  header p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 12px; }
-  a.card { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; padding: 14px; border-radius: 14px;
-    background: var(--panel); border: 1px solid var(--rule); color: var(--ink); text-decoration: none;
-    transition: transform .12s ease, border-color .12s ease; }
-  a.card:hover { border-color: var(--jade); transform: translateY(-1px); }
-  a.card:focus-visible { outline: 2px solid var(--jade); outline-offset: 2px; }
-  a.card svg { width: 64px; height: 64px; border-radius: 10px; display: block; }
-  a.card .name { font-weight: 700; font-size: 17px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-  a.card .name small { font-weight: 400; color: var(--muted); font-size: 12px; }
-  a.card .desc { color: var(--muted); font-size: 13px; line-height: 1.45; margin-top: 2px; }
-  a.card .resume { color: var(--jade); font-size: 12px; margin-top: 4px; font-weight: 500; }
-  h2 { font-size: 20px; font-weight: 700; margin: 10px 0 -8px; }
-  footer { color: var(--muted); font-size: 12px; }
-  @media (prefers-reduced-motion: reduce) { a.card { transition: none; } a.card:hover { transform: none; } }
+  body { font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; font-size: 15px; line-height: 1.4; margin: 0; padding: 16px 16px 32px; }
+  :root { --wood-a: #e1bd84; --wood-b: #c9995a; --grid: #5b3c1c; }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  .wrap > header { min-height: 56px; display: flex; align-items: center; }
+  h1 { font-size: 28px; font-weight: 700; line-height: 1.2; margin: 0; }
+  h2 { font-size: 16px; font-weight: 700; margin: 24px 0 10px; }
+  h2 small { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  @media (min-width: 700px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } h2 { margin-top: 32px; } }
+  a.card { display: flex; align-items: center; gap: 10px; min-height: 68px; box-sizing: border-box; padding: 12px; border-radius: 16px; background: var(--panel); color: inherit; text-decoration: none; }
+  a.card > div { min-width: 0; }
+  a.card:active { transform: scale(.98); } @media (hover: hover) { a.card:hover { filter: brightness(1.08); } }
+  a.card:focus-visible { outline: 3px solid var(--jade); outline-offset: 2px; }
+  a.card svg { width: 44px; height: 44px; border-radius: 10px; flex: none; --panel: var(--fill); }
+  .name { font-weight: 700; font-size: 16px; line-height: 1.25; }
+  .desc { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .resume { color: var(--jade); font-size: 12px; font-weight: 500; margin-top: 2px; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 28px; }
 </style>
+<link rel="stylesheet" href="base.css"><link rel="stylesheet" href="skins.css">
 
+<script src="icons.js"></script>
 <div class="wrap">
   <header>
     <h1>揪團小館</h1>
-    <p>找朋友連線、圍著一支手機一起玩，或自己玩都可以。</p>
   </header>
   <h2>揪朋友玩</h2>
   <div class="grid" id="party"></div>
-  <h2>棋類</h2>
+  <h2>棋類<small>一支手機、連線或打電腦</small></h2>
   <div class="grid" id="board"></div>
   <h2>一個人玩</h2>
   <div class="grid" id="solo"></div>
@@ -61,55 +42,34 @@
 </div>
 
 <script>
-const W = "var(--wood-a)", G = "var(--grid)";
-const ICON = {
-  xiangqi: `<rect width="64" height="64" fill="${W}"/><g stroke="${G}" stroke-width="1.4"><path d="M8 14H56M8 32H56M8 50H56M14 8V56M32 8V56M50 8V56"/></g><circle cx="32" cy="32" r="13" fill="#f7ecd2" stroke="#8c6a3b" stroke-width="2"/><text x="32" y="38" font-size="17" text-anchor="middle" fill="#b0261d" font-weight="900" font-family="serif">帥</text>`,
-  go: `<rect width="64" height="64" fill="${W}"/><g stroke="${G}" stroke-width="1"><path d="M8 8H56M8 20H56M8 32H56M8 44H56M8 56H56M8 8V56M20 8V56M32 8V56M44 8V56M56 8V56"/></g><circle cx="20" cy="20" r="6" fill="#111"/><circle cx="32" cy="20" r="6" fill="#f4f2ec" stroke="#888"/><circle cx="32" cy="32" r="6" fill="#111"/><circle cx="44" cy="44" r="6" fill="#f4f2ec" stroke="#888"/>`,
-  gomoku: `<rect width="64" height="64" fill="${W}"/><g stroke="${G}" stroke-width=".8"><path d="M4 12H60M4 22H60M4 32H60M4 42H60M4 52H60M12 4V60M22 4V60M32 4V60M42 4V60M52 4V60"/></g>${[12, 22, 32, 42, 52].map(v => `<circle cx="${v}" cy="${v}" r="4.4" fill="#111"/>`).join("")}<circle cx="22" cy="42" r="4.4" fill="#f4f2ec" stroke="#888"/>`,
-  darkchess: `<rect width="64" height="64" fill="#3f5b49"/><g fill="#1f2d25"><rect x="6" y="6" width="24" height="24" rx="12"/><rect x="34" y="34" width="24" height="24" rx="12"/></g><circle cx="46" cy="18" r="12" fill="#f7ecd2" stroke="#8c6a3b" stroke-width="2"/><text x="46" y="23.5" font-size="14" text-anchor="middle" fill="#b0261d" font-weight="900" font-family="serif">炮</text><circle cx="18" cy="46" r="12" fill="#f7ecd2" stroke="#8c6a3b" stroke-width="2"/><text x="18" y="51.5" font-size="14" text-anchor="middle" fill="#1b1d1c" font-weight="900" font-family="serif">將</text>`,
-  chess: `<rect width="64" height="64" fill="#e8dcc4"/>${[0, 1, 2, 3].map(r => [0, 1, 2, 3].map(c => (r + c) % 2 ? `<rect x="${c * 16}" y="${r * 16}" width="16" height="16" fill="#9a7650"/>` : "").join("")).join("")}<text x="32" y="44" font-size="34" text-anchor="middle" fill="#111" stroke="#f3ead6" stroke-width="1.2">♞</text>`,
-  othello: `<rect width="64" height="64" fill="#2f7a4f"/><g stroke="#1d4f33" stroke-width="1"><path d="M16 4V60M32 4V60M48 4V60M4 16H60M4 32H60M4 48H60"/></g><circle cx="24" cy="24" r="6.5" fill="#f4f2ec"/><circle cx="40" cy="24" r="6.5" fill="#111"/><circle cx="24" cy="40" r="6.5" fill="#111"/><circle cx="40" cy="40" r="6.5" fill="#f4f2ec"/>`,
-  checkers: `<rect width="64" height="64" fill="${W}"/>${[[32, 10], [27, 18], [37, 18], [22, 26], [32, 26], [42, 26], [17, 34], [27, 34], [37, 34], [47, 34], [22, 42], [32, 42], [42, 42], [27, 50], [37, 50], [32, 58]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="3.6" fill="${i < 3 ? "#b0261d" : i > 12 ? "#2e5fa8" : "#5b3c1c55"}"/>`).join("")}`,
-  lingxi: `<rect width="64" height="64" fill="var(--panel)"/><rect x="6" y="14" width="24" height="16" rx="6" fill="none" stroke="#b0261d" stroke-width="3"/><rect x="34" y="34" width="24" height="16" rx="6" fill="none" stroke="#2e5fa8" stroke-width="3"/><path d="M18 30L24 38M46 34L40 26" stroke="var(--muted)" stroke-width="2.4" stroke-linecap="round"/><path d="M32 22c-3-4-9-2-8 3 1 4 8 8 8 8s7-4 8-8c1-5-5-7-8-3z" fill="#b8860b"/>`,
-  ooxx: `<rect width="64" height="64" fill="var(--panel)"/><g stroke="var(--muted)" stroke-width="2.4" stroke-linecap="round"><path d="M24 10V54M40 10V54M10 24H54M10 40H54"/></g><g stroke="#b0261d" stroke-width="3" stroke-linecap="round"><path d="M12 12L20 20M20 12L12 20M44 44L52 52M52 44L44 52"/></g><circle cx="32" cy="32" r="5" fill="none" stroke="#2e5fa8" stroke-width="3"/><circle cx="48" cy="16" r="5" fill="none" stroke="#2e5fa8" stroke-width="3"/>`,
-  connect4: `<rect width="64" height="64" rx="6" fill="#2e5fa8"/>${[0, 1, 2, 3].map(r => [0, 1, 2, 3, 4].map(c => `<circle cx="${9 + c * 11.5}" cy="${12 + r * 13}" r="4.6" fill="${r === 3 && c < 4 ? "#e8b923" : r === 2 && c === 1 ? "#b0261d" : r === 3 && c === 4 ? "#b0261d" : "#dfe7f2"}"/>`).join("")).join("")}`,
-  quoridor: `<rect width="64" height="64" fill="#d9c39a"/>${[0,1,2,3,4].map(r=>[0,1,2,3,4].map(c=>`<rect x="${3+c*12.4}" y="${3+r*12.4}" width="9.5" height="9.5" rx="1.5" fill="#c4a874"/>`).join("")).join("")}<rect x="14" y="26.5" width="22" height="3" rx="1" fill="#6b3f1d"/><rect x="38.5" y="14" width="3" height="22" rx="1" fill="#6b3f1d"/><circle cx="32" cy="57.5" r="4.6" fill="#b0261d"/><circle cx="32" cy="8" r="4.6" fill="#2e5fa8"/>`,
-  g2048: `<rect width="64" height="64" fill="#bbada0"/><rect x="6" y="6" width="24" height="24" rx="3" fill="#eee4da"/><rect x="34" y="6" width="24" height="24" rx="3" fill="#f2b179"/><rect x="6" y="34" width="24" height="24" rx="3" fill="#cdc1b4"/><rect x="34" y="34" width="24" height="24" rx="3" fill="#edc22e"/>`,
-  crowdrun: `<rect width="64" height="64" fill="#9aa9b8"/><path d="M22 0H42L58 64H6Z" fill="#b4c1cd"/><rect x="18" y="14" width="13" height="9" rx="2" fill="#3b82f6"/><rect x="33" y="14" width="13" height="9" rx="2" fill="#ef4444"/><circle cx="32" cy="7" r="4.5" fill="#4c1d95"/>${[[26,40],[32,38],[38,40],[23,47],[29,45],[35,45],[41,47],[26,53],[32,52],[38,53],[20,55],[44,55]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#2563eb"/>`).join("")}`,
-  spywords: `<rect width="64" height="64" fill="var(--panel)"/><g stroke="var(--panel)" stroke-width="2"><rect x="6" y="10" width="17" height="14" rx="3" fill="#b0261d"/><rect x="24" y="10" width="17" height="14" rx="3" fill="#b39f79"/><rect x="42" y="10" width="17" height="14" rx="3" fill="#22599f"/><rect x="6" y="26" width="17" height="14" rx="3" fill="#22599f"/><rect x="24" y="26" width="17" height="14" rx="3" fill="#15191a"/><rect x="42" y="26" width="17" height="14" rx="3" fill="#b0261d"/><rect x="6" y="42" width="17" height="14" rx="3" fill="#b39f79"/><rect x="24" y="42" width="17" height="14" rx="3" fill="#b0261d"/><rect x="42" y="42" width="17" height="14" rx="3" fill="#22599f"/></g>`,
-  undercover: `<rect width="64" height="64" fill="var(--panel)"/><g fill="#2e5fa8"><circle cx="14" cy="24" r="7"/><path d="M3 52a11 15 0 0 1 22 0Z"/><circle cx="50" cy="24" r="7"/><path d="M39 52a11 15 0 0 1 22 0Z"/></g><g fill="#b0261d"><circle cx="32" cy="24" r="9"/><path d="M18 58a14 20 0 0 1 28 0Z"/><path d="M20 19H44L38 8H26Z"/></g><path d="M25 25H39" stroke="#111" stroke-width="5" stroke-linecap="round"/>`,
-  charades: `<rect width="64" height="64" fill="var(--panel)"/><circle cx="32" cy="14" r="7" fill="#b0261d"/><path d="M32 24V42M32 28L14 16M32 28L50 34M32 42L20 58M32 42L46 57" fill="none" stroke="#b0261d" stroke-width="5" stroke-linecap="round"/><text x="54" y="22" font-size="18" text-anchor="middle" fill="#2e5fa8" font-weight="900" font-family="Arial">?</text>`,
-  arrowrain: `<rect width="64" height="64" fill="#9aa9b8"/><path d="M20 0H44L60 64H4Z" fill="#b4c1cd"/>${[[24,10],[30,8],[36,10],[42,12],[27,17],[33,15],[39,18],[30,23],[36,22]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#dc2626"/>`).join("")}<g stroke="#fef3c7" stroke-width="2" stroke-linecap="round"><path d="M28 44V34M32 42V31M36 44V34"/></g><circle cx="32" cy="54" r="5" fill="#2563eb"/><path d="M24 50Q32 40 40 50" fill="none" stroke="#78350f" stroke-width="2.5"/>`,
-  rummy: `<rect width="64" height="64" fill="#2f6b55"/>${[[6,"#c0392b","7"],[22,"#1f5fae","7"],[38,"#1b1d1c","7"]].map(([x,c,t])=>`<rect x="${x}" y="10" width="15" height="21" rx="2.5" fill="#fbf6e9"/><text x="${x+7.5}" y="26" font-size="13" text-anchor="middle" fill="${c}" font-weight="900" font-family="Arial">${t}</text>`).join("")}${[[14,"3"],[30,"4"],[46,"5"]].map(([x,t])=>`<rect x="${x-7}" y="35" width="15" height="21" rx="2.5" fill="#fbf6e9"/><text x="${x+.5}" y="51" font-size="13" text-anchor="middle" fill="#d98200" font-weight="900" font-family="Arial">${t}</text>`).join("")}`,
-  fengtd: `<rect width="64" height="64" fill="#18221d"/><path d="M14 4 V24 H50 V40 H14 V60" fill="none" stroke="#5e4b36" stroke-width="9" stroke-linejoin="round"/><rect x="26" y="9" width="12" height="12" rx="3" fill="#0f1512" stroke="#8fd17f" stroke-width="2"/><rect x="34" y="45" width="12" height="12" rx="3" fill="#0f1512" stroke="#eea153" stroke-width="2"/><circle cx="14" cy="11" r="3.4" fill="#e0574b"/><circle cx="43" cy="24" r="3.4" fill="#f0e6cc"/><path d="M32 15 L43 24" stroke="#8fd17f" stroke-width="1.6"/>`,
-};
+const ICON = window.BX_ICON;
 const GAMES = [
-  ["party", "spywords", "spywords.html", "特務暗號", "Secret Words", "兩隊連線猜詞：隊長給一個提示，隊友找出自己隊的詞，別翻到刺客。2 人以上，中英文都有。", "spywords-none"],
-  ["party", "undercover", "undercover.html", "誰是臥底", "Undercover", "3～12 人傳一支手機，輪流描述自己的詞再投票抓臥底。可以加白板，有英文版。", "undercover-none"],
-  ["party", "charades", "charades.html", "比手畫腳", "聚會遊戲", "隨機出題，一個人比、大家猜。可以分隊計時計分，也能加自己的題目。", "charades-none"],
-  ["party", "lingxi", "lingxi.html", "心有靈犀", "默契遊戲", "2～4 人同時說一個詞，再想一個能連起大家的詞，直到全部說出同一個。", "lingxi-v1"],
-  ["party", "rummy", "rummy.html", "拉密", "數字牌桌遊", "湊同數字不同色、或同色連號，先把手牌出完的贏。2～4 人連線，也能打電腦。", "rummy-v1"],
-  ["party", "fengtd", "fengtd.html", "烽火對壘", "卡牌塔防", "蓋塔守城、派兵攻城，雙方同時出牌再一起開打。可以打電腦或連線對戰。", "fengtd-v1"],
-  ["board", "xiangqi", "xiangqi.html", "象棋", "楚河漢界", "紅黑對弈，長將、長捉、和棋都照規則判。", "xiangqi-v2"],
-  ["board", "go", "go.html", "圍棋", "黑白縱橫", "9／13／19 路，可以讓子，中國規則數子。", "go-v1"],
-  ["board", "darkchess", "darkchess.html", "暗棋", "翻棋", "半張象棋盤，棋子全部蓋著，翻開才知道是什麼。", "darkchess-v1"],
-  ["board", "gomoku", "gomoku.html", "五子棋", "連珠", "先連成五子就贏；可以選擇黑棋禁手。", "gomoku-v1"],
-  ["board", "chess", "chess.html", "西洋棋", "國際象棋", "入堡、吃過路兵、升變、和棋規則都有。", "chess-v1"],
-  ["board", "othello", "othello.html", "黑白棋", "奧賽羅", "夾住對方就翻面，最後子多的贏。", "othello-v1"],
-  ["board", "checkers", "checkers.html", "跳棋", "星形跳棋", "一格一格走或連續跳，先把棋子全部送到對面的贏。", "checkers-v1"],
-  ["board", "connect4", "connect4.html", "四子棋", "屏風式", "棋子從上面掉下去，橫、直、斜連成四個就贏。", "connect4-v1"],
-  ["board", "quoridor", "quoridor.html", "步步為營", "牆壁棋", "2 人先走到對面、4 人先搶到正中間就贏；可以放牆擋路，但大家都會被擋到。", "quoridor-v1"],
-  ["board", "ooxx", "ooxx.html", "OOXX", "井字棋＋超級井字", "經典三連線；進階模式是 9 個井字組成的大井字。", "ooxx-v1"],
-  ["solo", "g2048", "2048.html", "2048", "數字合併", "滑動方塊，一樣的數字會合在一起，湊出 2048。官方原版（Gabriele Cirulli，MIT）。", "g2048-v1"],
-  ["solo", "crowdrun", "crowdrun.html", "人海衝鋒", "闖關", "左右拖曳選門加人，躲開刀片、撞散敵軍，帶最多人去打終點魔王。", "crowdrun-none"],
-  ["solo", "arrowrain", "arrowrain.html", "箭雨守關", "射擊", "人潮朝你衝過來，左右移動自動射箭；去兩側射爆補給箱升級，最後擋下魔王。", "arrowrain-none"],
+  ["party", "spywords", "spywords.html", "特務暗號", "2 人以上・連線", "spywords-none"],
+  ["party", "undercover", "undercover.html", "誰是臥底", "3～12 人・傳手機", "undercover-none"],
+  ["party", "charades", "charades.html", "比手畫腳", "分隊・傳手機", "charades-none"],
+  ["party", "lingxi", "lingxi.html", "心有靈犀", "2～4 人", "lingxi-v1"],
+  ["party", "rummy", "rummy.html", "拉密", "2～4 人", "rummy-v1"],
+  ["party", "fengtd", "fengtd.html", "烽火對壘", "雙人對戰", "fengtd-v1"],
+  ["board", "xiangqi", "xiangqi.html", "象棋", "", "xiangqi-v2"],
+  ["board", "go", "go.html", "圍棋", "", "go-v1"],
+  ["board", "darkchess", "darkchess.html", "暗棋", "", "darkchess-v1"],
+  ["board", "gomoku", "gomoku.html", "五子棋", "", "gomoku-v1"],
+  ["board", "chess", "chess.html", "西洋棋", "", "chess-v1"],
+  ["board", "othello", "othello.html", "黑白棋", "", "othello-v1"],
+  ["board", "checkers", "checkers.html", "跳棋", "", "checkers-v1"],
+  ["board", "connect4", "connect4.html", "四子棋", "", "connect4-v1"],
+  ["board", "quoridor", "quoridor.html", "步步為營", "2 或 4 人", "quoridor-v1"],
+  ["board", "ooxx", "ooxx.html", window.BX && BX.en ? "Tic-Tac-Toe" : "OOXX", "", "ooxx-v1"],
+  ["solo", "g2048", "2048.html", "2048", "數字合併", "g2048-v1"],
+  ["solo", "crowdrun", "crowdrun.html", "人海衝鋒", "闖關", "crowdrun-none"],
+  ["solo", "arrowrain", "arrowrain.html", "箭雨守關", "射擊", "arrowrain-none"],
 ];
-for (const [sec, ic, href, name, sub, desc, key] of GAMES) {
+for (const [sec, ic, href, name, desc, key] of GAMES) {
   let resume = "";
   try { const s = JSON.parse(localStorage.getItem(key) || "null"); if (s && Array.isArray(s.moves) && s.moves.length && !s.over && !s.result) resume = `<div class="resume">接著下（${s.moves.length} 手）</div>`; } catch (e) { }
   const a = document.createElement("a");
-  a.className = "card"; a.href = href;
-  a.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true">${ICON[ic]}</svg><div><div class="name">${name}<small>${sub}</small></div><div class="desc">${desc}</div>${resume}</div>`;
+  a.className = "card"; a.dataset.skin = ic; a.href = href;
+  a.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true">${ICON[ic]}</svg><div><div class="name">${name}</div>${resume || (desc && `<div class="desc">${desc}</div>`)}</div>`;
   document.getElementById(sec).appendChild(a);
 }
 </script>

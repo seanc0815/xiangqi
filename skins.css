@@ -1,0 +1,178 @@
+/* 由 skins.py 產生，不要手改 */
+:root:root:root[data-skin="xiangqi"] { --ground: #f6ead9; --panel: #fffaf1; --ink: #2a1410; --muted: #7a564a; --fill: #ecd9c2; --jade: #a3211b; --on-jade: #ffffff; --jade-soft: #f3cfc2; --accent: #a3211b; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); --band: #a3211b; --on-band: #ffe9c7; --f-face: "Noto Serif TC", "PMingLiU", serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:root:root[data-skin="xiangqi"] { --ground: #1c0e0b; --panel: #2c1813; --ink: #f8e9db; --muted: #c5a08f; --fill: #3b221b; --jade: #ec6a58; --on-jade: #1c0907; --jade-soft: #5a211a; --accent: #ff7d6b; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); color-scheme: dark; } }
+:root:root:root[data-skin="go"] { --ground: #eef0ee; --panel: #ffffff; --ink: #111111; --muted: #5a605c; --fill: #dfe3df; --jade: #1b1d1c; --on-jade: #ffffff; --jade-soft: #cfd5d0; --accent: #a3211b; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); --band: #d3d9d4; --on-band: #141614; --f-face: "Noto Sans TC", sans-serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:root:root[data-skin="go"] { --ground: #0e100f; --panel: #1b1e1c; --ink: #f1f4f1; --muted: #a2aaa4; --fill: #272b28; --jade: #f1f4f1; --on-jade: #111111; --jade-soft: #3f4541; --accent: #f06a6a; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); color-scheme: dark; } }
+:root:root:root[data-skin="darkchess"] { --ground: #e3efe6; --panel: #fbfffb; --ink: #10291d; --muted: #456152; --fill: #cbe0d1; --jade: #1f6b45; --on-jade: #ffffff; --jade-soft: #f5dc8c; --accent: #b3261e; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); --band: #14432d; --on-band: #f7d98a; --f-face: "Noto Serif TC", "PMingLiU", serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:root:root[data-skin="darkchess"] { --ground: #0b1d15; --panel: #14301f; --ink: #e9f6ec; --muted: #9dbda9; --fill: #1f4230; --jade: #f0bf4c; --on-jade: #241800; --jade-soft: #5a4713; --accent: #ff8a78; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); color-scheme: dark; } }
+:root:root:root[data-skin="gomoku"] { --ground: #e9efe0; --panel: #fcfdf6; --ink: #1d2b1c; --muted: #50604a; --fill: #d5dfc5; --jade: #4a6b1f; --on-jade: #ffffff; --jade-soft: #cfe2a6; --accent: #b0361f; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); --band: #55752a; --on-band: #ffffff; --f-face: "LXGW WenKai TC", "KaiTi", serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:root:root[data-skin="gomoku"] { --ground: #141a10; --panel: #212a1a; --ink: #eef4e3; --muted: #aab99a; --fill: #2e3a24; --jade: #a5cf5f; --on-jade: #16200a; --jade-soft: #3f5620; --accent: #ff8f75; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); color-scheme: dark; } }
+:root:root:root[data-skin="chess"] { --ground: #eceaf4; --panel: #ffffff; --ink: #1c1730; --muted: #5d5777; --fill: #dcd8ea; --jade: #3d2a7a; --on-jade: #ffffff; --jade-soft: #f0dfae; --accent: #a02a4a; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); --band: #2b1d5c; --on-band: #f3dea4; --f-face: "Playfair Display", "Noto Serif TC", Georgia, serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:root:root[data-skin="chess"] { --ground: #12101d; --panel: #1f1b31; --ink: #f1eefa; --muted: #aaa3c6; --fill: #2c2745; --jade: #d9b65a; --on-jade: #1f1604; --jade-soft: #4a3b78; --accent: #ff8398; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); color-scheme: dark; } }
+:root:root:root[data-skin="othello"] { --ground: #f1f1ec; --panel: #ffffff; --ink: #0d0d0d; --muted: #595959; --fill: #e0e0d9; --jade: #0c7a43; --on-jade: #ffffff; --jade-soft: #bfe6cf; --accent: #b0261d; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); --band: #137a41; --on-band: #ffffff; --f-face: "Noto Sans TC", sans-serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:root:root[data-skin="othello"] { --ground: #0a0a0a; --panel: #1c1c1c; --ink: #ffffff; --muted: #aaaaaa; --fill: #2b2b2b; --jade: #38c77b; --on-jade: #04190d; --jade-soft: #14502f; --accent: #ff7a6e; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); color-scheme: dark; } }
+:root:root:root[data-skin="checkers"] { --ground: #fff0f5; --panel: #ffffff; --ink: #3a1030; --muted: #84506f; --fill: #ffdfea; --jade: #b81f64; --on-jade: #ffffff; --jade-soft: #ffd0e2; --accent: #b81f64; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); --band: #c2246b; --on-band: #ffffff; --f-face: "Huninn", "Noto Sans TC", sans-serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:root:root[data-skin="checkers"] { --ground: #220a1c; --panel: #38142f; --ink: #ffeaf5; --muted: #d3a1c0; --fill: #4b1e40; --jade: #ff7eb3; --on-jade: #36051d; --jade-soft: #7a2456; --accent: #ff8fae; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); color-scheme: dark; } }
+:root:root:root[data-skin="connect4"] { --ground: #e4eeff; --panel: #ffffff; --ink: #0a1f4d; --muted: #4a5f8c; --fill: #cbdcfa; --jade: #f6c01c; --on-jade: #2b1f00; --jade-soft: #ffe079; --accent: #c6261c; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); --band: #1d4fb8; --on-band: #ffffff; --f-face: "Huninn", "Noto Sans TC", sans-serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:root:root[data-skin="connect4"] { --ground: #071433; --panel: #102457; --ink: #e9f0ff; --muted: #a3b6e0; --fill: #1b3470; --jade: #ffcf33; --on-jade: #2b1f00; --jade-soft: #6b5410; --accent: #ff8078; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); color-scheme: dark; } }
+:root:root:root[data-skin="quoridor"] { --ground: #fbeadf; --panel: #fff8f2; --ink: #38190a; --muted: #7f543c; --fill: #f3d3bf; --jade: #b0430d; --on-jade: #ffffff; --jade-soft: #ffc9a3; --accent: #b0261d; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); --band: #b84a14; --on-band: #ffffff; --f-face: "Noto Sans TC", sans-serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:root:root[data-skin="quoridor"] { --ground: #201009; --panel: #331c11; --ink: #ffeadd; --muted: #cfa48c; --fill: #472819; --jade: #ff8e4f; --on-jade: #2d0f00; --jade-soft: #6f3414; --accent: #ff8a7a; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); color-scheme: dark; } }
+:root:root:root[data-skin="ooxx"] { --ground: #fdfdf8; --panel: #ffffff; --ink: #22304f; --muted: #5c6780; --fill: #e6ecf7; --jade: #2f5fc4; --on-jade: #ffffff; --jade-soft: #ffe66b; --accent: #c8322a; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); --band: #fdfdf8; --on-band: #22304f; --f-face: "LXGW WenKai TC", "KaiTi", cursive; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:root:root[data-skin="ooxx"] { --ground: #17302a; --panel: #1f3d35; --ink: #f4f7ee; --muted: #aec4b8; --fill: #2b4d43; --jade: #ffe27a; --on-jade: #26220a; --jade-soft: #4b6b3a; --accent: #ff9b8f; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); color-scheme: dark; } }
+:root:root:root[data-skin="fengtd"] { --ground: #14110d; --panel: #241d15; --ink: #f5ead8; --muted: #bda988; --fill: #35291c; --jade: #f0922b; --on-jade: #2a1200; --jade-soft: #6a3410; --accent: #ff7a63; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); --band: #0b0806; --on-band: #ffc98a; --f-face: "Noto Serif TC", "PMingLiU", serif; color-scheme: dark; }
+:root:root:root[data-skin="lingxi"] { --ground: #f3ecff; --panel: #ffffff; --ink: #2a1650; --muted: #6a5590; --fill: #e2d5fb; --jade: #7a2fd0; --on-jade: #ffffff; --jade-soft: #ffd1ec; --accent: #c02468; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); --band: #7a2fd0; --on-band: #ffffff; --f-face: "Huninn", "Noto Sans TC", sans-serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:root:root[data-skin="lingxi"] { --ground: #180d2e; --panel: #281848; --ink: #f5eeff; --muted: #b9a5dd; --fill: #37235f; --jade: #c79bff; --on-jade: #240a4a; --jade-soft: #6a2a63; --accent: #ff8cc0; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); color-scheme: dark; } }
+:root:root:root[data-skin="rummy"] { --ground: #dff3f3; --panel: #fffdf4; --ink: #08323a; --muted: #39626a; --fill: #c3e4e4; --jade: #00707f; --on-jade: #ffffff; --jade-soft: #ffdf8f; --accent: #c0392b; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); --band: #00707f; --on-band: #ffffff; --f-face: "Noto Sans TC", sans-serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:root:root[data-skin="rummy"] { --ground: #062a30; --panel: #0e3d45; --ink: #e8fafa; --muted: #93c0c5; --fill: #175059; --jade: #ffb84a; --on-jade: #2b1a00; --jade-soft: #1f6a70; --accent: #ff8f80; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); color-scheme: dark; } }
+:root:root:root[data-skin="charades"] { --ground: #fff4d6; --panel: #fffdf6; --ink: #3a1d00; --muted: #7d5a2c; --fill: #ffe2a0; --jade: #bf300c; --on-jade: #ffffff; --jade-soft: #ffc861; --accent: #bf300c; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); --band: #ffb52e; --on-band: #3a1d00; --f-face: "Huninn", "Noto Sans TC", sans-serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:root:root[data-skin="charades"] { --ground: #240f2e; --panel: #3a1b49; --ink: #fff0d9; --muted: #d0aad9; --fill: #4d2760; --jade: #ffc23d; --on-jade: #2e1a00; --jade-soft: #7a2f78; --accent: #ff8f70; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); color-scheme: dark; } }
+:root:root:root[data-skin="undercover"] { --ground: #eaeaf0; --panel: #ffffff; --ink: #16161d; --muted: #5b5b6b; --fill: #d9d9e2; --jade: #b5121b; --on-jade: #ffffff; --jade-soft: #ffc7c7; --accent: #b5121b; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); --band: #16161d; --on-band: #ffffff; --f-face: "Noto Sans TC", sans-serif; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:root:root[data-skin="undercover"] { --ground: #0b0b10; --panel: #191921; --ink: #f4f4f8; --muted: #a5a5b5; --fill: #272732; --jade: #ff5c5c; --on-jade: #250000; --jade-soft: #5a1a22; --accent: #ff7070; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); color-scheme: dark; } }
+:root:root:root[data-skin="spywords"] { --ground: #f0e2c0; --panel: #fffaf0; --ink: #1e2633; --muted: #4c5262; --fill: #e2cf9f; --jade: #1f3a5f; --on-jade: #ffffff; --jade-soft: #c7d7ea; --accent: #b0261d; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); --band: #d9bf85; --on-band: #1e2633; --f-face: "Courier New", "Noto Sans TC", monospace; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:root:root[data-skin="spywords"] { --ground: #0e1620; --panel: #1a2634; --ink: #e8eff7; --muted: #9db0c6; --fill: #26364a; --jade: #6db3ff; --on-jade: #04182e; --jade-soft: #1e4470; --accent: #ff8a7a; --rule: color-mix(in srgb, var(--ink) 16%, transparent); --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--panel)); color-scheme: dark; } }
+a.card[data-skin="xiangqi"] { background: #a3211b; color: #ffe9c7; }
+a.card[data-skin="go"] { background: #d3d9d4; color: #141614; }
+a.card[data-skin="darkchess"] { background: #14432d; color: #f7d98a; }
+a.card[data-skin="gomoku"] { background: #55752a; color: #ffffff; }
+a.card[data-skin="chess"] { background: #2b1d5c; color: #f3dea4; }
+a.card[data-skin="othello"] { background: #137a41; color: #ffffff; }
+a.card[data-skin="checkers"] { background: #c2246b; color: #ffffff; }
+a.card[data-skin="connect4"] { background: #1d4fb8; color: #ffffff; }
+a.card[data-skin="quoridor"] { background: #b84a14; color: #ffffff; }
+a.card[data-skin="ooxx"] { background: #ffe66b; color: #22304f; }
+a.card[data-skin="fengtd"] { background: #0b0806; color: #ffc98a; }
+a.card[data-skin="lingxi"] { background: #7a2fd0; color: #ffffff; }
+a.card[data-skin="rummy"] { background: #00707f; color: #ffffff; }
+a.card[data-skin="charades"] { background: #ffb52e; color: #3a1d00; }
+a.card[data-skin="undercover"] { background: #16161d; color: #ffffff; }
+a.card[data-skin="spywords"] { background: #d9bf85; color: #1e2633; }
+a.card[data-skin="g2048"] { background: #f2b179; color: #3b2411; }
+a.card[data-skin="crowdrun"] { background: #2f7de0; color: #ffffff; }
+a.card[data-skin="arrowrain"] { background: #54708a; color: #ffffff; }
+/* ── 共用：頁首是整條色帶，標題和按鈕用這個遊戲的字體 ── */
+[data-skin] :is(h1, h2, .btn, .big, .st-row b, .st-back) { font-family: var(--f-face); }
+body.has-st { overflow-x: clip; }
+body.has-st header.top.top, .top.top:has(> a.back, > a.pill) { background: var(--band); color: var(--on-band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(-100vmax -100vmax 0); padding-bottom: 10px; margin-bottom: 4px; }
+.top.top:has(> a.back, > a.pill) :is(h1, small, a), body.has-st header.top.top :is(a, .bx-gear) { color: var(--on-band); }
+.top.top:has(> a.back, > a.pill) .bx-gear.bx-gear, body.has-st header.top.top .bx-gear.bx-gear { background: color-mix(in srgb, var(--on-band) 16%, transparent); color: var(--on-band); }
+.st-hero { background: var(--band); color: var(--on-band); position: relative; }
+.st-row i { background: var(--jade-soft); color: var(--ink); }
+
+/* 象棋：朱漆匾額＋宣紙，直排大字、方印 */
+[data-skin="xiangqi"] .st-hero:not(.sm) .st-id { grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 28px; }
+[data-skin="xiangqi"][lang^="zh"] .st-hero:not(.sm) h1 { writing-mode: vertical-rl; font-size: 52px; font-weight: 900; letter-spacing: .12em; line-height: 1; }
+[data-skin="xiangqi"] .st-hero::after { content: ""; position: absolute; inset: auto 0 5px; height: 1px; background: var(--on-band); opacity: .55; }
+[data-skin="xiangqi"] .st-id svg { background: #e1bd84; border-radius: 50%; padding: 0; box-shadow: 0 0 0 5px #7a4a1c; }
+[data-skin="xiangqi"] .st-row { border-radius: 2px; box-shadow: inset 0 0 0 1px var(--rule); }
+[data-skin="xiangqi"] .st-row i { border-radius: 3px; background: var(--jade); color: var(--on-jade); }
+[data-skin="xiangqi"] .st-row b { font-size: 19px; }
+[data-skin="xiangqi"] :is(.btn, .st-start, .st-seg button, .seg, .seg button) { border-radius: 2px !important; }
+
+/* 圍棋：留白、墨色，黑白棋子當按鈕圖 */
+[data-skin="go"] .st-id { justify-items: start; } [data-skin="go"] .st-hero:not(.sm) h1 { font-size: 60px; font-weight: 300; letter-spacing: .1em; line-height: 1; }
+[data-skin="go"] .st-hero:not(.sm) { overflow: hidden; } [data-skin="go"] .st-hero:not(.sm) .st-id svg { position: absolute; right: -46px; top: 66px; width: 210px; height: 210px; }
+[data-skin="go"] .st-hero:not(.sm) .st-id { min-height: 176px; align-content: end; }
+[data-skin="go"] .st-body > p { text-align: left; }
+[data-skin="go"] .st-row { background: none; border-radius: 0; border-bottom: 1px solid var(--rule); padding-inline: 0; min-height: 84px; }
+[data-skin="go"] .st-row i { border-radius: 50%; width: 52px; height: 52px; background: radial-gradient(circle at 35% 28%, #5a5f5c, #0c0d0c 62%); color: #fff; }
+[data-skin="go"] .st-row:nth-of-type(even) i { background: radial-gradient(circle at 35% 28%, #fff, #cfd3cf 78%); color: #111; }
+[data-skin="go"] .st-row b { font-weight: 500; font-size: 19px; }
+[data-skin="go"] .btn, [data-skin="go"] .st .st-start, [data-skin="go"] .st-seg button { border-radius: 99px; }
+
+/* 暗棋：墨綠絨布＋金字，選項是一顆顆蓋著的棋 */
+[data-skin="darkchess"] .st-row { flex-direction: column; justify-content: center; text-align: center; gap: 10px; background: none; padding: 8px 4px; }
+[data-skin="darkchess"] .st-body:has(.st-row) { grid-template-columns: repeat(3, minmax(0, 1fr)); } [data-skin="darkchess"] .st-body > p, [data-skin="darkchess"] .st-row.on { grid-column: 1 / -1; }
+[data-skin="darkchess"] .st-row > svg { display: none; } [data-skin="darkchess"] .st-row span { flex: none; width: 100%; }
+[data-skin="darkchess"] .st-row i { width: 92px; height: 92px; border-radius: 50%; background: #14432d; color: #f7d98a; box-shadow: inset 0 0 0 3px #14432d, inset 0 0 0 5px #f7d98a; }
+[data-skin="darkchess"] .st-row i svg { width: 40px; height: 40px; }
+[data-skin="darkchess"] .st-row.on { flex-direction: row; background: var(--jade); padding: 12px; } [data-skin="darkchess"] .st-row.on i { display: none; }
+[data-skin="darkchess"] :is(.btn, .st-start, .st-seg button) { border-radius: 14px; }
+
+/* 五子棋：榻榻米綠、楷體，外框按鈕 */
+[data-skin="gomoku"] .st-hero { background: repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 2px, transparent 2px 8px), var(--band); }
+[data-skin="gomoku"] .st-id svg { background: #e1bd84; border-radius: 6px; } [data-skin="gomoku"] h1 { font-size: 40px; }
+[data-skin="gomoku"] .st-row { background: none; border: 2px solid var(--jade); border-radius: 10px; } [data-skin="gomoku"] .st-row i { background: none; color: var(--jade); }
+[data-skin="gomoku"] .st-row b { font-size: 21px; } [data-skin="gomoku"] .st-row.on { background: var(--jade); }
+[data-skin="gomoku"] .btn:not(.primary) { background: none; box-shadow: inset 0 0 0 1.5px var(--jade); } [data-skin="gomoku"] .btn { font-size: 17px; }
+
+/* 西洋棋：皇家紫＋黃銅，棋盤格邊、襯線字 */
+[data-skin="chess"] .st-hero { padding-bottom: 44px; } [data-skin="chess"] .st-hero.sm { padding-bottom: 34px; }
+[data-skin="chess"] .st-hero::after { content: ""; position: absolute; inset: auto 0 0; height: 20px; background: repeating-conic-gradient(#f3dea4 0 25%, #2b1d5c 0 50%) 0 0 / 20px 20px; }
+[data-skin="chess"] .st-id svg { border-radius: 0; background: #f0e2c0; } [data-skin="chess"] .st-hero:not(.sm) h1 { font-size: 42px; font-weight: 900; }
+[data-skin="chess"] .st-row { border-radius: 0; background: var(--panel); } [data-skin="chess"] .st-row:nth-of-type(even) { background: var(--fill); }
+[data-skin="chess"] .st-row i { border-radius: 0; background: #2b1d5c; color: #f3dea4; } [data-skin="chess"] .st-body:has(.st-row) { gap: 0; } [data-skin="chess"] .st-row b { font-size: 20px; }
+[data-skin="chess"] :is(.btn, .st-start, .st-seg button, .seg, .seg button) { border-radius: 0 !important; }
+
+/* 黑白棋：選項一條黑、一條白 */
+[data-skin="othello"] .st-row { border-radius: 99px; min-height: 80px; padding-inline: 14px 24px; background: #fff; color: #0d0d0d; box-shadow: 0 0 0 2px #0d0d0d; }
+[data-skin="othello"] .st-row:nth-of-type(odd) { background: #0d0d0d; color: #fff; } [data-skin="othello"] .st-row :is(small, svg) { color: inherit; opacity: .8; } [data-skin="othello"] .st-row i svg { opacity: 1; }
+[data-skin="othello"] .st-row i { width: 54px; height: 54px; border-radius: 50%; background: #137a41; color: #fff; } [data-skin="othello"] .st-row.on { background: var(--jade); color: var(--on-jade); }
+[data-skin="othello"] .st-hero:not(.sm) h1 { font-size: 46px; font-weight: 900; }
+[data-skin="othello"] :is(.btn, .st-start, .st-seg button) { border-radius: 99px; } @media (prefers-color-scheme: dark) { [data-skin="othello"] .st-row { box-shadow: 0 0 0 2px #fff; } }
+
+/* 跳棋：六角星六色，每個選項一個顏色 */
+[data-skin="checkers"] .st-row { color: #fff; border-radius: 26px; min-height: 84px; background: #c2246b; } [data-skin="checkers"] .st-row :is(small, svg) { color: #fff; }
+[data-skin="checkers"] .st-row:nth-of-type(6n+1) { background: #b5480a; } [data-skin="checkers"] .st-row:nth-of-type(6n+2) { background: #1f7a35; } [data-skin="checkers"] .st-row:nth-of-type(6n+3) { background: #1d5fc2; } [data-skin="checkers"] .st-row:nth-of-type(6n+4) { background: #7b35b8; }
+[data-skin="checkers"] .st-row i { background: rgba(255,255,255,.2); border-radius: 50%; color: #fff; width: 52px; height: 52px; } [data-skin="checkers"] .st-row b { font-size: 21px; }
+[data-skin="checkers"] .st-id svg { background: #ffe3b8; border-radius: 50%; padding: 6px; box-sizing: border-box; } [data-skin="checkers"] :is(.btn, .st-start, .st-seg button) { border-radius: 18px; }
+
+/* 四子棋：藍色塑膠架、黃紅籌碼、按得下去的厚按鈕 */
+[data-skin="connect4"] .st-hero { background: radial-gradient(circle, rgba(6,24,74,.5) 0 13px, transparent 14px) 50% 0 / 40px 40px, var(--band); }
+[data-skin="connect4"] .st-id svg { background: #1d4fb8; border-radius: 22px; box-shadow: 0 0 0 6px #1d4fb8; } [data-skin="connect4"] .st-hero h1 { background: #1d4fb8; border-radius: 99px; padding: 2px 20px; }
+[data-skin="connect4"] .st-row { border-radius: 20px; box-shadow: 0 5px 0 var(--fill); margin-bottom: 5px; min-height: 78px; } [data-skin="connect4"] .st-row:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--fill); }
+[data-skin="connect4"] .st-row i { border-radius: 50%; width: 54px; height: 54px; background: #f6c01c; color: #2b1f00; box-shadow: inset 0 0 0 5px rgba(0,0,0,.12); } [data-skin="connect4"] .st-row:nth-of-type(even) i { background: #d3352b; color: #fff; }
+[data-skin="connect4"] .st-row b { font-size: 20px; } [data-skin="connect4"] :is(.btn, .st-start, .st-seg button) { border-radius: 16px; } [data-skin="connect4"] .btn.primary { box-shadow: 0 4px 0 #b98900; }
+
+/* 步步為營：磚牆，選項像砌磚一樣錯開 */
+[data-skin="quoridor"] .st-hero { background: linear-gradient(rgba(0,0,0,.16) 2px, transparent 2px) 0 0 / 100% 26px, linear-gradient(90deg, rgba(0,0,0,.16) 2px, transparent 2px) 0 0 / 60px 52px, linear-gradient(90deg, rgba(0,0,0,.16) 2px, transparent 2px) 30px 26px / 60px 52px, var(--band); background-repeat: repeat; }
+[data-skin="quoridor"] .st-hero h1 { font-size: 40px; font-weight: 900; background: var(--band); padding: 0 12px; } [data-skin="quoridor"] .st-hero.sm h1 { font-size: 24px; } [data-skin="quoridor"] .st-id svg { background: #ecd9b4; border-radius: 4px; padding: 6px; box-sizing: border-box; }
+[data-skin="quoridor"] .st-row { border-radius: 4px; width: calc(100% - 28px); background: var(--jade); color: var(--on-jade); } [data-skin="quoridor"] .st-row :is(small, svg) { color: inherit; } [data-skin="quoridor"] .st-row:nth-of-type(even) { margin-left: 28px; background: var(--fill); color: var(--ink); }
+[data-skin="quoridor"] .st-row i { background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; border-radius: 3px; } [data-skin="quoridor"] .st-body:has(.st-row) { gap: 6px; }
+[data-skin="quoridor"] :is(.btn, .st-start, .st-seg button, .seg, .seg button) { border-radius: 4px !important; }
+
+/* OOXX：方格筆記本、手繪框；深色＝黑板 */
+[data-skin="ooxx"] :is(body, .st) { background: linear-gradient(color-mix(in srgb, var(--jade) 13%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, color-mix(in srgb, var(--jade) 13%, transparent) 1px, transparent 1px) 0 0 / 24px 24px, var(--ground); }
+[data-skin="ooxx"] .st-hero { background: none; color: var(--ink); padding-bottom: 6px; } :root:root:root[data-skin="ooxx"] { --band: transparent; --on-band: var(--ink); }
+[data-skin="ooxx"] body.has-st header.top.top { box-shadow: none; clip-path: none; } [data-skin="ooxx"] .st-hero:not(.sm) h1 { font-size: 48px; transform: rotate(-3deg); }
+[data-skin="ooxx"] :is(.st-row, .btn, .st-seg button) { border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px !important; border: 2px solid var(--ink); background: var(--panel); } [data-skin="ooxx"] .btn.primary { background: var(--jade); }
+[data-skin="ooxx"] .st-row b { font-size: 23px; } [data-skin="ooxx"] .st-row i { background: none; color: var(--accent); } [data-skin="ooxx"] .st-row:nth-of-type(even) i { color: var(--jade); } [data-skin="ooxx"] .st-row i svg { width: 34px; height: 34px; }
+[data-skin="ooxx"] .st-seg button[aria-pressed="true"] { background: var(--jade-soft); box-shadow: none; } [data-skin="ooxx"] .btn { font-size: 18px; }
+
+/* 烽火對壘：夜裡的火光、切角鐵牌，永遠是深色 */
+[data-skin="fengtd"] .st-hero { background: radial-gradient(ellipse 90% 80% at 50% 100%, #a63c08, transparent 72%), var(--band); } [data-skin="fengtd"] .st-hero:not(.sm) h1 { font-size: 46px; font-weight: 900; letter-spacing: .06em; }
+[data-skin="fengtd"] :is(.st-row, .st .st-start) { border-radius: 0; clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); min-height: 84px; } [data-skin="fengtd"] .st .st-start { min-height: 56px; }
+[data-skin="fengtd"] .st-row:first-of-type { background: linear-gradient(100deg, #8a2c06, #d06a14); color: #fff; } [data-skin="fengtd"] .st-row:first-of-type small { color: #ffe6cc; } [data-skin="fengtd"] .st-row i { background: none; color: #ffb35c; } [data-skin="fengtd"] .st-row:first-of-type i { color: #fff; } [data-skin="fengtd"] .st-row b { font-size: 22px; }
+[data-skin="fengtd"] :is(.btn, .st-seg button) { border-radius: 3px; }
+:root:root:root[data-skin="fengtd"] { --c-tower: #5fb59d; --c-troop: #ff7a63; --c-spell: #e6b450; --gold: #e6b450; }
+
+/* 心有靈犀：兩邊對話泡泡 */
+[data-skin="lingxi"] .st-hero { background: linear-gradient(120deg, #6a25bf, #c0307f); } [data-skin="lingxi"] .st-id svg { background: #fff; border-radius: 40px 40px 40px 8px; padding: 8px; box-sizing: border-box; } [data-skin="lingxi"] .st-hero.sm svg[viewBox="0 0 64 64"] { border-radius: 16px 16px 16px 4px; padding: 4px; } [data-skin="lingxi"] .st-hero:not(.sm) h1 { font-size: 40px; }
+[data-skin="lingxi"] .st-row { width: 88%; border-radius: 26px 26px 26px 6px; background: #7a2fd0; color: #fff; min-height: 84px; } [data-skin="lingxi"] .st-row:nth-of-type(even) { margin-left: auto; border-radius: 26px 26px 6px 26px; background: #ffd1ec; color: #4a0a35; } [data-skin="lingxi"] .st-row :is(small, svg) { color: inherit; }
+[data-skin="lingxi"] .st-row i { border-radius: 50%; background: rgba(255,255,255,.22); color: inherit; } [data-skin="lingxi"] .st-row:nth-of-type(even) i { background: #fff; } [data-skin="lingxi"] .st-row b { font-size: 20px; } [data-skin="lingxi"] :is(.btn, .st-start, .st-seg button) { border-radius: 22px; }
+
+/* 拉密：一張一張的牌 */
+[data-skin="rummy"] .st-body:has(.st-row) { grid-template-columns: 1fr 1fr; gap: 14px; } [data-skin="rummy"] .st-body > p, [data-skin="rummy"] .st-row.on { grid-column: 1 / -1; }
+[data-skin="rummy"] .st-row:not(.on) { flex-direction: column; justify-content: center; text-align: center; min-height: 190px; background: #fbf6e9; color: #1f2a2c; border-radius: 14px; box-shadow: 0 6px 0 #d9cfb6; } [data-skin="rummy"] .st-row:not(.on) > svg { display: none; } [data-skin="rummy"] .st-row:not(.on) small { color: #5a6668; }
+[data-skin="rummy"] .st-row:not(.on) span { flex: none; } [data-skin="rummy"] .st-row:not(.on) i { width: 64px; height: 64px; background: none; color: #c0392b; } [data-skin="rummy"] .st-row:not(.on):last-of-type i { color: #1f5fae; } [data-skin="rummy"] .st-row:not(.on) i svg { width: 56px; height: 56px; }
+:root:root:root[data-skin="rummy"] { --felt: #0b7b86; --felt-2: #045561; } [data-skin="rummy"] .st-hero:not(.sm) h1 { font-size: 44px; font-weight: 900; }
+
+/* 比手畫腳：舞台布幕 */
+[data-skin="charades"] .top.top:has(> a.back, > a.pill) h1 { font-size: 34px !important; } [data-skin="charades"] :is(.chip, .big, .btn) { border-radius: 99px; } [data-skin="charades"] .chip[aria-pressed="true"] { box-shadow: none; background: var(--jade-soft); } [data-skin="charades"] #card { border: 0; border-radius: 36px; background: #ffb52e; color: #3a1d00; }
+/* 誰是臥底：黑底紅字，底片感 */
+[data-skin="undercover"] .top.top:has(> a.back, > a.pill) h1 { font-size: clamp(24px, 7.6vw, 34px) !important; min-width: 0; font-weight: 900; letter-spacing: .04em; } [data-skin="undercover"] :is(.big, .chip, .step button, .card, input, .row) { border-radius: 2px !important; } [data-skin="undercover"] .card { background: #16161d; color: #fff; border: 0; } [data-skin="undercover"] .card .sub { color: #d5d5de; }
+/* 特務暗號：牛皮紙檔案夾、打字機、紅印章 */
+[data-skin="spywords"] .top.top:has(> a.back, > a.pill) h1 { font-size: 30px !important; color: #a3211b; border: 3px solid #a3211b; padding: 2px 10px; transform: rotate(-2deg); border-radius: 4px; }
+[data-skin="spywords"] :is(.big, input, .cell, .team, .score) { border-radius: 3px; } [data-skin="spywords"] .cell { font-family: "Noto Sans TC", sans-serif; }
+
+/* 窄標題列用一樣的大小，不要跳 */
+[data-skin] .st-hero.sm h1.h1, [data-skin] .st-hero.sm h1 { font-size: 24px; }
+
+/* 首頁 */
+a.card[data-skin] .desc, a.card[data-skin] .resume { color: inherit; opacity: .92; } a.card[data-skin] svg { --panel: rgba(255,255,255,.9); }
+
+:is([data-skin="go"], [data-skin="darkchess"], [data-skin="othello"], [data-skin="rummy"], [data-skin="fengtd"], [data-skin="connect4"]) .st-id svg > rect:first-child { fill: transparent; }
+/* 圓體、楷體只有一種粗細，硬加粗會糊 */
+:is([data-skin="checkers"], [data-skin="connect4"], [data-skin="lingxi"], [data-skin="charades"]) :is(h1, h2, .btn, .big, .st-row b, .st-back).st-row, :is([data-skin="checkers"], [data-skin="connect4"], [data-skin="lingxi"], [data-skin="charades"]) body :is(h1.h1, h1, h2, .btn, .btn.primary, .btn.st-start, .big, .big.go, .st-row b) { font-weight: 400 !important; }
+[data-skin="ooxx"] body { min-height: 100vh; min-height: 100dvh; box-sizing: border-box; }
+a.card:is([data-skin="undercover"], [data-skin="fengtd"], [data-skin="chess"]) { box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+[data-skin="fengtd"] .st-hero:not(.sm) h1 { font-size: clamp(34px, 11vw, 46px); }
