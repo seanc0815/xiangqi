@@ -56,10 +56,11 @@
   .bg-r { background: var(--r); } .bg-b { background: var(--b); }
   #game { gap: 10px; }
   #board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
-  .cell { position: relative; container-type: inline-size; height: clamp(60px, 10.4vh, 88px); padding: 0; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); overflow: hidden; }
+  .cell { position: relative; container-type: size; height: clamp(60px, calc(52vh / var(--rows, 5)), 88px); padding: 0; border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); overflow: hidden; }
   .cell > span { display: grid; align-content: center; justify-items: center; height: 100%; padding: 0 2px; line-height: 1.15; }
   .cell b { font-weight: 700; font-size: min(22px, calc(88cqw / var(--z))); white-space: nowrap; }
   .cell i { font-style: normal; font-size: min(15px, calc(155cqw / var(--e))); } .cell i.solo { font-weight: 700; font-size: min(22px, calc(150cqw / var(--e))); }
+  @container (max-height: 74px) { .cell .w2 { line-height: 1.05; } .cell .w2 b { font-size: min(17px, calc(88cqw / var(--z))); } .cell .w2 i { font-size: min(11.5px, calc(155cqw / var(--e))); } .cell .w2 i.solo { font-size: min(16px, calc(150cqw / var(--e))); } }   /* 英文有兩個字、格子又矮：縮小才放得下 */
   .cell .ic { position: absolute; top: 1px; left: 4px; font-size: 12px; line-height: 1.2; }
   .key .cell > span:first-child, .rev > span:first-child { padding-top: 9px; }
   .cell .mk { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 3px; background: var(--jade); color: var(--on-jade); font-size: 10.5px; font-weight: 700; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -79,7 +80,7 @@
   .opt { display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; } .opt + p { margin-top: -10px; }
   .sw { flex: none; width: 52px; height: 30px; border-radius: 99px; background: var(--rule); border: 1px solid var(--muted); position: relative; } .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); transition: transform .15s; }
   [aria-checked="true"] .sw { background: var(--jade); border-color: var(--jade); } [aria-checked="true"] .sw::after { transform: translateX(22px); background: var(--on-jade); }
-  .pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; } .pad .big { font-size: 22px; padding: 4px; }
+  .pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; } .pad .big { font-size: 22px; padding: 4px; } .pad.four { grid-template-columns: repeat(4, 1fr); margin-bottom: 6px; }
   @media (prefers-reduced-motion: reduce) { .sw::after { transition: none; } }
   #ask { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 20px; z-index: 5; } #ask > div { background: var(--ground); border-radius: 16px; padding: 20px; width: min(400px, 100%); display: grid; gap: 16px; }
 </style>
@@ -122,25 +123,28 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const LS = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const SS = { get(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }, del(k) { try { sessionStorage.removeItem(k); } catch (e) { } } };
-let S = Object.assign({ name: "", lang: "both", face: false, secs: 0, own: "" }, LS.get("spywords-set", {}));
+let S = Object.assign({ name: "", lang: "both", face: false, secs: 0, own: "", size: 25 }, LS.get("spywords-set", {}));
 const saveS = () => LS.set("spywords-set", S);
 const T = (zh, en) => S.lang === "zh" ? zh : S.lang === "en" ? en : `${zh} <small>${en}</small>`;   // 畫面用
 const P = (zh, en) => S.lang === "zh" ? zh : S.lang === "en" ? en : `${zh} ${en}`;                    // 純文字用
 const TEAM = { r: ["紅隊", "Red"], b: ["藍隊", "Blue"] }, OTHER = { r: "b", b: "r" };
 const on = (d, t) => d.t === t || d.t === "a";                                        // t＝"a"：這支手機兩隊共用（12-27，Gabi：「分兩隊 用兩個手機就好」）
+// 桌上幾個詞 → [先手隊, 後手隊, 路人, 刺客]；比例都跟 25 個詞時差不多，一局只是變長
+const SIZES = { 25: [9, 8, 7, 1], 30: [11, 10, 8, 1], 35: [12, 11, 10, 2], 40: [14, 13, 11, 2] };
 const ICON = { r: "◆", b: "●", n: "", x: "☠" };
 const wordOf = w => S.lang === "en" ? w[1] || w[0] : S.lang === "zh" ? w[0] : w[1] && w[1] !== w[0] ? `${w[0]} ${w[1]}` : w[0];
 
 /* ───── 規則：由開局資料＋事件紀錄重播出目前局面（每支手機算出來都一樣） ─────
-   game { id, words[25], seed, first, solo, secs, face, map }；solo＝只有一隊玩，每回合結束對手自動翻一張
+   game { id, words[25|30|35|40], seed, first, solo, secs, face, map }；solo＝只有一隊玩，每回合結束對手自動翻一張
    log  { k:"c",w,n } 提示（n＝10 是不限）｜{ k:"g",i } 翻牌｜{ k:"p" } 結束回合｜{ k:"s" } 時間到換隊 */
 function rng(a) { return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function shuffle(a, r) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function replay(game, log) {
   const f = game.first, o = OTHER[f], r = rng(game.seed);
-  const key = shuffle([...Array(9).fill(f), ...Array(8).fill(o), ...Array(7).fill("n"), "x"], r);
-  const auto = shuffle([...Array(25).keys()], r);
-  const st = { key, rev: Array(25).fill(false), turn: f, phase: "clue", clue: null, made: 0, max: 0, over: null, turns: [], left: { r: 0, b: 0 }, last: -1 };
+  const N = game.words.length, [a, b, c, d] = SIZES[N];
+  const key = shuffle([...Array(a).fill(f), ...Array(b).fill(o), ...Array(c).fill("n"), ...Array(d).fill("x")], r);
+  const auto = shuffle([...Array(N).keys()], r);
+  const st = { key, rev: Array(N).fill(false), turn: f, phase: "clue", clue: null, made: 0, max: 0, over: null, turns: [], left: { r: 0, b: 0 }, last: -1 };
   const count = () => { for (const t of "rb") st.left[t] = key.filter((k, i) => k === t && !st.rev[i]).length; };
   const check = () => { count(); for (const t of "rb") if (!st.over && !st.left[t]) st.over = { win: t, why: "all" }; };
   const end = () => {
@@ -160,7 +164,7 @@ function replay(game, log) {
       st.clue = { w: String(e.w || ""), n: e.n }; st.phase = "guess"; st.made = 0;
       st.max = e.n === 0 || e.n === 10 ? 99 : e.n + 1;
       st.turns.push({ t: st.turn, w: st.clue.w, n: e.n, g: [] });
-    } else if (e.k === "g" && st.phase === "guess" && e.i >= 0 && e.i < 25 && !st.rev[e.i]) {
+    } else if (e.k === "g" && st.phase === "guess" && e.i >= 0 && e.i < N && !st.rev[e.i]) {
       st.rev[e.i] = true; st.last = e.i; st.made++; cur.g.push(e.i);
       if (key[e.i] === "x") { count(); st.over = { win: OTHER[st.turn], why: "x" }; break; }
       check(); if (st.over) break;
@@ -188,7 +192,7 @@ function loadMqtt() {
   return mqttP;
 }
 const okLog = l => Array.isArray(l) && l.length <= 200 && l.every(e => e && (e.k === "g" ? Number.isInteger(e.i) : e.k === "c" ? typeof e.w === "string" && e.w.length <= 30 && Number.isInteger(e.n) && e.n >= 0 && e.n <= 10 : e.k === "p" || e.k === "s"));
-const okGame = g => g && Number.isFinite(g.id) && typeof g.by === "string" && (g.lobby || (Array.isArray(g.words) && g.words.length === 25 && g.words.every(w => Array.isArray(w) && typeof w[0] === "string") && (g.first === "r" || g.first === "b") && Number.isInteger(g.seed)));
+const okGame = g => g && Number.isFinite(g.id) && typeof g.by === "string" && (g.lobby || (Array.isArray(g.words) && SIZES[g.words.length] && g.words.every(w => Array.isArray(w) && typeof w[0] === "string") && (g.first === "r" || g.first === "b") && Number.isInteger(g.seed)));
 const newer = (a, b) => !b || a.id > b.id || (a.id === b.id && a.by > b.by);
 const M = {
   code: null, cs: [], docs: {}, live: {}, mine: null, timer: 0, fail: false,
@@ -228,6 +232,7 @@ const M = {
     let ch = this.take(d.game, d.log);
     if (d.asg && d.asg.id > ((this.mine.asg || {}).id || 0) && d.asg.map) { this.mine.asg = d.asg; this.seat(d.asg.map[this.mine.pid]); ch = true; }
     if (d.face && Number.isFinite(d.face.at) && d.face.at > ((this.mine.face || {}).at || 0)) { this.mine.face = { on: !!d.face.on, at: d.face.at }; ch = true; }
+    if (d.size && SIZES[d.size.n] && Number.isFinite(d.size.at) && d.size.at > ((this.mine.size || {}).at || 0)) { this.mine.size = { n: d.size.n, at: d.size.at }; ch = true; }
     if (!playing() && this.mine.m && d.m && (on(d, this.mine.t) || this.mine.t === "a") && this.present(d) && d.pid < this.mine.pid) { this.mine.m = false; ch = true; }   // 兩個人同時搶同一隊隊長
     if (ch || (isNew && !(pkt && pkt.retain))) this.publish();
     render();
@@ -271,6 +276,8 @@ document.addEventListener("visibilitychange", () => {                           
 });
 const isFace = () => !!(M.mine.face ? M.mine.face.on : S.face);                         // 面對面選項：全房間同步，最後改的算
 function setFace(on) { S.face = on; saveS(); M.mine.face = { on, at: Math.max(Date.now(), ((M.mine.face || {}).at || 0) + 1) }; }
+const size = () => { const n = M.mine && M.mine.size ? M.mine.size.n : S.size; return SIZES[n] ? n : 25; };   // 幾個詞：同上，全房間同步
+function setSize(n) { S.size = n; saveS(); M.mine.size = { n, at: Math.max(Date.now(), ((M.mine.size || {}).at || 0) + 1) }; }
 const playing = () => !!(M.mine && M.mine.game && !M.mine.game.lobby);
 
 /* ───── 開局 ───── */
@@ -280,19 +287,19 @@ function lineup(list) {                                                         
   for (const t of "rb") if (full(t) && !any(OTHER[t])) return { ok: true, solo: t };
   return { ok: false };
 }
-function pick25() {
+function pickWords(N) {
   const own = S.own.split("\n").map(s => s.split(/[=＝]/).map(x => x.trim().slice(0, 16))).filter(w => w[0]).map(w => [w[0], w[1] || w[0]]);
   const seen = new Set(), out = [];
   const put = (list, n) => { for (const w of shuffle(list.slice(), Math.random)) { if (n <= 0) break; const a = w[0].toLowerCase(), b = w[1].toLowerCase(); if (seen.has(a) || seen.has(b)) continue; seen.add(a); seen.add(b); out.push(w); n--; } };
   put(own, 8);                                                                        // 自訂詞每局最多混 8 個
   let used = LS.get("spywords-used", []); let fresh = WORDS.filter(w => !used.includes(w[0]));
   if (fresh.length < 60) { used = []; fresh = WORDS; }
-  put(fresh, 25 - out.length); LS.set("spywords-used", used.concat(out.map(w => w[0])));
+  put(fresh, N - out.length); LS.set("spywords-used", used.concat(out.map(w => w[0])));
   return shuffle(out, Math.random);
 }
 function start(list) {
   const l = lineup(list); if (!l.ok || !M.up()) return false;
-  M.setGame({ words: pick25(), seed: (Math.random() * 2 ** 31) | 0, first: l.solo || (Math.random() < .5 ? "r" : "b"), solo: l.solo, secs: S.secs, face: isFace(), map: Object.fromEntries(list.map(d => [d.pid, [d.t, d.m]])) });
+  M.setGame({ words: pickWords(size()), seed: (Math.random() * 2 ** 31) | 0, first: l.solo || (Math.random() < .5 ? "r" : "b"), solo: l.solo, secs: S.secs, face: isFace(), map: Object.fromEntries(list.map(d => [d.pid, [d.t, d.m]])) });
   return true;
 }
 function rotated() {                                                                  // 每隊隊長換下一個人
@@ -313,10 +320,10 @@ let pend = null, clock = { key: "", at: 0 }, shown = { id: 0, rev: [] }, note = 
 function ask(html, fn) { pend = fn; $("askT").innerHTML = html; $("askN").innerHTML = T("取消", "Cancel"); $("askY").innerHTML = T("確定", "OK"); $("ask").hidden = false; $("askN").focus(); }
 $("askN").onclick = () => { $("ask").hidden = true; }; $("askY").onclick = () => { $("ask").hidden = true; pend && pend(); };
 const rules = () => `<details><summary>${T("怎麼玩", "How to play")}</summary><ol>
-<li>${T("分兩隊，每隊一位隊長，其他人是隊員。桌上有 25 個詞，只有隊長看得到哪些是自己隊的。", "Two teams, each with one spymaster. Only the spymasters can see which of the 25 words belong to each team.")}</li>
+<li>${T("分兩隊，每隊一位隊長，其他人是隊員。桌上有 ${size()} 個詞，只有隊長看得到哪些是自己隊的。", "Two teams, each with one spymaster. Only the spymasters can see which of the ${size()} words belong to each team.")}</li>
 <li>${T("隊長給「一個詞＋一個數字」，例如「水果 2」，意思是有 2 個詞跟水果有關。不能直接說桌上的詞。", "The spymaster gives one word and a number: “fruit 2” means two of your words relate to fruit. Clues can't use words on the board.")}</li>
 <li>${T("隊員討論後翻牌。猜對可以繼續，最多比數字多猜 1 個；翻到路人或對方的詞就換隊。", "Teammates talk it over and tap words. Keep going while you're right, up to one more than the number. A neutral word or an enemy word ends your turn.")}</li>
-<li>${T("先找完自己隊的詞就贏。翻到刺客 ☠ 立刻輸！", "First team to find all its words wins. Reveal the assassin ☠ and you lose on the spot!")}</li>
+<li>${T("先找完自己隊的詞就贏。翻到刺客 ☠ 立刻輸！35 個詞以上有 2 個刺客。", "First team to find all its words wins. Reveal the assassin ☠ and you lose on the spot! With 35 or more words there are 2 assassins.")}</li>
 <li>${T("只有 2～3 人：全部選同一隊。每回合結束對手會自動翻開一個詞，要搶在對手翻完之前找完。", "With 2–3 people, all join one team. After each of your turns, the other side finds one of its words automatically. Find all of yours first.")}</li></ol></details>`;
 const langSel = () => `<label><span>${P("語言", "Language")}</span><select data-set="lang"><option value="both"${S.lang === "both" ? " selected" : ""}>中文＋English</option><option value="zh"${S.lang === "zh" ? " selected" : ""}>只有中文</option><option value="en"${S.lang === "en" ? " selected" : ""}>English only</option></select></label>`;
 const netNote = () => M.fail ? T("連不上伺服器，檢查網路，會自動重試", "Can't reach the server. Retrying…") : !M.up() ? T("連線中…", "Connecting…") : "";
@@ -359,6 +366,8 @@ function renderLobby() {
   <div><h2>${T("只有兩支手機也能分兩隊", "Two teams, two phones")}</h2><p class="muted">${T("一支給兩位隊長一起看答案，另一支放中間給兩隊輪流猜。", "One phone shows the key to both spymasters. The other sits in the middle, and both teams take turns guessing on it.")}</p>
   <div class="two" style="margin-top:8px">${[["1", "這支給隊長看", "Spymasters' phone"], ["", "這支給大家猜", "Guessing phone"]].map(([m, z, e]) => { const mine = M.mine.t === "a" && M.mine.m === !!m; return `<button class="big${mine ? " go" : ""}" data-act="sit" data-t="a" data-m="${m}" aria-pressed="${mine}"${m && !mine && ms.some(d => d.m && d.pid !== M.mine.pid) ? " disabled" : ""}>${mine ? "✓ " : ""}${T(z, e)}</button>`; }).join("")}</div></div>
   ${idle.length ? `<p>${P("還沒選", "Not on a team")}：${idle.map(d => esc(d.name)).join("、")}</p>` : ""}
+  <div><h2>${T("桌上放幾個詞", "Words on the table")}</h2><div class="pad four">${Object.keys(SIZES).map(n => `<button class="big${+n === size() ? " go" : ""}" data-act="size" data-n="${n}" aria-pressed="${+n === size()}">${n}</button>`).join("")}</div>
+  <p class="muted">${(([a, b, , d]) => T(`先手隊找 ${a} 個，另一隊找 ${b} 個，刺客 ${d} 個。`, `First team finds ${a}, the other finds ${b}. Assassins: ${d}.`))(SIZES[size()])}</p></div>
   <button class="big opt" role="switch" aria-checked="${isFace()}" data-act="face"><span>${T("我們面對面玩，不用打字", "Playing in person, no typing")}</span><span class="sw" aria-hidden="true"></span></button>
   <p class="muted">${isFace() ? T("隊長直接用講的，手機上只要按數字。", "Spymasters say the clue out loud and just tap the number.") : T("隊長要在手機上打提示，大家的畫面都看得到。", "Spymasters type the clue so everyone sees it on screen.")}</p>
   <button class="big" data-act="random"${ms.length < 2 ? " disabled" : ""}>${T("隨機分隊", "Random teams")}</button>
@@ -382,12 +391,13 @@ function renderGame() {
   if (shown.id !== g.id) shown = { id: g.id, rev: st.rev.slice() };
   const marks = {}; if (st.phase === "guess" && !st.over) for (const d of ms) if (d.mark && d.mark.g === g.id && d.mark.n === me.log.length && on(d, st.turn) && !d.m) (marks[d.mark.i] = marks[d.mark.i] || []).push(d.name);
   const mineMark = me.mark && me.mark.n === me.log.length ? me.mark.i : -1;
+  $("board").style.setProperty("--rows", g.words.length / 5);
   $("board").className = key ? "key" : "";
   put("board", g.words.map((w, i) => {
     const k = st.key[i], rev = st.rev[i], zh = w[0], en = w[1] || w[0], zl = Math.max(2, [...zh].reduce((a, ch) => a + (ch.charCodeAt(0) < 256 ? .58 : 1), 0)), el = Math.max(...en.split(/\s+/).map(x => [...x].reduce((n, ch) => n + (ch > "\xff" ? 1.8 : /[mwMW]/.test(ch) ? 1.6 : /[iljtfrI]/.test(ch) ? .7 : 1.05), 0)), 4);
     const cls = ["cell", rev ? "rev c-" + k : key ? "k-" + k : "", rev && !shown.rev[i] ? "fresh" : "", i === mineMark && !rev ? "sel" : ""].join(" ");
     const txt = (S.lang !== "en" ? `<b>${esc(zh)}</b>` : "") + (S.lang === "en" ? `<i class="solo">${esc(en)}</i>` : S.lang === "both" && en !== zh ? `<i>${esc(en)}</i>` : "");
-    return `<button class="${cls}" style="--z:${zl};--e:${el}" data-act="cell" data-i="${i}"${rev || !canGuess ? ' aria-disabled="true"' : ""}><span>${txt}</span>${rev || key ? `<span class="ic" style="height:auto">${ICON[k]}</span>` : ""}${marks[i] && !rev ? `<span class="mk" style="display:block;height:auto">${esc(marks[i].join("、"))}</span>` : ""}</button>`;
+    return `<button class="${cls}" style="--z:${zl};--e:${el}" data-act="cell" data-i="${i}"${rev || !canGuess ? ' aria-disabled="true"' : ""}><span${S.lang !== "zh" && /\s/.test(en) ? ' class="w2"' : ""}>${txt}</span>${rev || key ? `<span class="ic" style="height:auto">${ICON[k]}</span>` : ""}${marks[i] && !rev ? `<span class="mk" style="display:block;height:auto">${esc(marks[i].join("、"))}</span>` : ""}</button>`;
   }).join(""));
   shown.rev = st.rev.slice();
   // 提示／操作
@@ -425,7 +435,7 @@ const norm = s => s.toLowerCase().replace(/[\s\-'.]/g, "");
 function clueProblem(w, st, g) {
   if (!w) return T("先打一個提示", "Type a clue first");
   const toks = w.split(/[\s,，、/]+/).map(norm).filter(Boolean);
-  for (let i = 0; i < 25; i++) if (!st.rev[i]) for (const x of g.words[i]) {
+  for (let i = 0; i < g.words.length; i++) if (!st.rev[i]) for (const x of g.words[i]) {
     const n = norm(x || ""); if (!n) continue; const cjk = /[^\x00-\xff]/.test(n);
     if (toks.some(k => k === n || (cjk ? k.includes(n) : k === n + "s" || k + "s" === n))) return T(`「${esc(wordOf(g.words[i]))}」在桌上，不能說`, "That word is on the board, so you can't use it");
   }
@@ -438,8 +448,9 @@ $("cluebox").onsubmit = e => {
   const n = +$("num").value; $("clue").value = ""; $("num").value = "1"; $("clue").blur(); M.add({ k: "c", w, n });
 };
 const ACT = {
-  create() { M.join(Array.from({ length: 4 }, () => CHARS[(Math.random() * CHARS.length) | 0]).join("")); M.mine.face = { on: !!S.face, at: 1 }; M.persist(); render(); },
+  create() { M.join(Array.from({ length: 4 }, () => CHARS[(Math.random() * CHARS.length) | 0]).join("")); M.mine.face = { on: !!S.face, at: 1 }; M.mine.size = { n: size(), at: 1 }; M.persist(); render(); },
   face() { setFace(!isFace()); M.publish(); render(); },
+  size(b) { setSize(+b.dataset.n); M.publish(); render(); },
   num(b) { const me = M.mine, st = replay(me.game, me.log); if (!st.over && me.m && on(me, st.turn) && (st.phase === "clue" || !st.made)) M.add({ k: "c", w: "", n: +b.dataset.n }); },
   join() { const c = $("joinCode").value.trim().toUpperCase(); note = ""; if (!/^[A-Z0-9]{4}$/.test(c)) { note = T("房號是 4 個英文字母或數字", "The code is 4 letters or numbers"); put("home", ""); renderHome(); $("joinCode").value = c; return; } M.join(c); },
   leave() { ask(T("離開這個房間？", "Leave this room?"), () => M.leave()); },
