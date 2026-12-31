@@ -100,12 +100,12 @@
     <div class="group"><span class="label">玩法</span>
       <div class="seg" id="modeSeg"><button data-mode="local">這支手機玩</button><button data-mode="online">連線，各用各的</button></div></div>
     <div class="group" id="netBox" hidden></div>
-    <div class="group" id="humOpt"><span class="label">真人幾位（其他由電腦補）</span>
-      <div class="seg" id="humSeg"><button data-h="1">1</button><button data-h="2">2</button><button data-h="3">3</button><button data-h="4">4</button></div></div>
+    <div class="group" id="humOpt"><span class="label">真人幾位（不到 4 位才會加電腦）</span>
+      <div class="seg" id="humSeg"><button data-h="4">4</button><button data-h="3">3</button><button data-h="2">2</button><button data-h="1">1</button></div></div>
     <div class="group" id="lvOpt"><span class="label">電腦棋力</span>
       <div class="seg" id="lvSeg"><button data-lv="0">簡單</button><button data-lv="1">普通</button><button data-lv="2">困難</button></div></div>
     <div class="actions" id="acts">
-      <button class="btn primary" id="btnNew">新局</button><button class="btn" id="btnUndo">悔棋</button>
+      <button class="btn primary" id="btnNew">開始</button><button class="btn" id="btnUndo">悔棋</button>
     </div>
     <div class="confirm" id="confirm" hidden><span id="confirmText"></span><button class="btn primary" id="confirmYes">確定</button><button class="btn" id="confirmNo">取消</button></div>
     <details class="rules"><summary>玩法說明</summary>
@@ -257,7 +257,8 @@ const COL = ["紅", "黃", "藍", "綠"], HSEATS = { 1: [0], 2: [0, 2], 3: [0, 1
 const LV = [{ depth: 1, time: 300, noise: .3 }, { depth: 2, time: 800, noise: .06 }, { depth: 6, time: 1500, noise: 0 }];
 const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const SS = { get(k) { try { return JSON.parse(sessionStorage.getItem(k) || "null"); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }, del(k) { try { sessionStorage.removeItem(k); } catch (e) { } } };
-let S = Object.assign({ mode: "local", humans: 1, lv: 1, moves: [], first: (Math.random() * 4) | 0, name: "" }, (() => { try { return JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (e) { return {}; } })());
+let S = Object.assign({ mode: "local", humans: 4, lv: 1, moves: [], first: (Math.random() * 4) | 0, name: "" }, (() => { try { return JSON.parse(localStorage.getItem(STORE) || "{}"); } catch (e) { return {}; } })());
+if (S.started === undefined) { S.started = S.moves.length > 3; if (!S.started) { S.moves = []; S.humans = 4; } }   // 要按「開始」才開局，不自動塞電腦（12-31 Gabi）；舊紀錄真的下到一半才接著下
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { } };
 let ghost = null, pending = null, note = "", stamped = "";
 
@@ -363,11 +364,11 @@ function view() {
     lastBy = G.turn; if (e[0] !== "m") own[e] = G.turn; E.apply(G, e); last = e; plies++; over = E.winner(G); if (over < 0 && plies >= MAXPLY) over = 4;
   }
   const me = online ? (g ? seats.indexOf(M.mine.pid) : -1) : -1;
-  return { on: !online || !!g, online, G, own, seats, over, last, lastBy, plies, me, lv: g ? g.lv : S.lv, n: log.length, key: g ? g.id + g.by : "L", solo: !online && S.humans === 1 };
+  return { on: online ? !!g : S.started, online, G, own, seats, over, last, lastBy, plies, me, lv: g ? g.lv : S.lv, n: log.length, key: g ? g.id + g.by : "L", solo: !online && S.humans === 1 };
 }
 const myTurn = () => V.on && V.over < 0 && (V.online ? V.me === V.G.turn && M.up() : V.seats[V.G.turn] !== null);
 function seatName(p) {
-  const s = V.seats[p]; if (!V.on) return COL[p];
+  const s = V.seats[p]; if (!V.on && V.online) return COL[p];
   if (s === null) return "電腦";
   if (V.online) return s === M.mine.pid ? "你" : esc((M.docs[s] || {}).name || "玩家");
   return V.solo ? "你" : COL[p];
@@ -467,9 +468,9 @@ function netBox() {
     const ms = M.members();
     h = `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="label">房號</span><b class="code">${M.code}</b><button class="btn" data-act="share">傳邀請連結</button></div>
       <div>${ms.map(d => `<span class="mem">${esc(d.name || "玩家")}${d.pid === M.mine.pid ? "（你）" : ""}</span>`).join("")}</div>
-      <div class="sub" role="status">${netNote() || note || (V.on ? "" : ms.length >= 4 ? "人到齊了，可以開始" : `目前 ${ms.length} 人，開始時不夠的 ${4 - ms.length} 個由電腦補`)}</div>`;
+      <div class="sub" role="status">${netNote() || note || (V.on ? "" : ms.length >= 4 ? "人到齊了，可以開始" : `目前 ${ms.length} 人，還差 ${4 - ms.length} 人`)}</div>`;
     if (!V.on) h += NICK;
-    if (!V.on || V.over >= 0) h += `<button class="btn primary" data-act="start"${M.up() ? "" : " disabled"}>${V.on ? "再來一局（重新抽位子）" : "開始"}</button>`;
+    if (!V.on || V.over >= 0) h += `<button class="btn primary" data-act="start"${M.up() ? "" : " disabled"}>${V.on ? "再來一局（重新抽位子" + (ms.length < 4 ? `，加 ${4 - ms.length} 個電腦` : "") + "）" : ms.length >= 4 ? "開始" : `不等了，加 ${4 - ms.length} 個電腦開始`}</button>`;
     else h += `<button class="btn" data-act="lobby">結束這盤，回大廳</button>`;
     h += `<button class="btn" data-act="leave">離開房間</button>`;
   }
@@ -479,13 +480,14 @@ function render() {
   V = view(); draw(); chips(); tray(); netBox();
   const pr = (sel, at, val) => document.querySelectorAll(sel + " button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset[at] === String(val))));
   pr("#modeSeg", "mode", S.mode); pr("#humSeg", "h", S.humans); pr("#lvSeg", "lv", S.lv);
-  $("humOpt").hidden = $("acts").hidden = V.online; $("btnUndo").disabled = !S.moves.length;
+  $("acts").hidden = V.online; $("humOpt").hidden = V.online || V.on;
+  $("btnNew").textContent = V.on ? "新局" : "開始"; $("btnUndo").hidden = !V.on; $("btnUndo").disabled = !S.moves.length;
   $("lvOpt").hidden = V.online ? V.on && V.over < 0 : S.humans === 4;
   const p = V.G.turn;
-  $("msg").textContent = !V.on ? (M.code ? "等大家進來，按「開始」" : "開房間，或輸入朋友的房號")
+  $("msg").textContent = !V.on ? (!V.online ? "選好人數，按「開始」" : M.code ? "等大家進來" : "開房間，或輸入朋友的房號")
     : V.over === 4 ? "太久沒分出勝負，和局" : V.over >= 0 ? "" : myTurn() ? (V.online || V.solo ? "輪到你" : `輪到${COL[p]}`) : "";
   if (V.on && V.over < 4 && !$("msg").textContent) $("msg").innerHTML = V.over >= 0 ? `${nm(V.over)}贏了` : V.seats[p] === null ? `${COL[p]}（電腦）思考中…` : `等${nm(p)}下…`;
-  $("sub").textContent = V.on ? (V.online && V.me < 0 ? "你在觀戰" : V.over < 0 ? `第 ${V.plies + 1} 手` : V.online ? "" : "按「新局」再來一盤") : "";
+  $("sub").textContent = V.on ? (V.online && V.me < 0 ? "你在觀戰" : V.over < 0 ? `第 ${V.plies + 1} 手` : V.online ? "" : "按「新局」再來一盤") : V.online ? "" : S.humans === 4 ? "4 位真人，沒有電腦" : `${S.humans} 位真人＋${4 - S.humans} 個電腦`;
   const sk = V.on && V.over >= 0 ? V.key + V.over + V.n : "";
   if (sk !== stamped) {
     stamped = sk;
@@ -545,8 +547,8 @@ document.querySelector(".wrap").addEventListener("click", e => { const b = e.tar
 document.querySelector(".wrap").addEventListener("input", e => { if (e.target.id === "nick") { S.name = e.target.value; save(); } });
 document.querySelector(".wrap").addEventListener("change", e => { if (e.target.id === "nick" && M.code) { M.publish(); setTimeout(render, 400); } });   // 晚一點才重畫：不然緊接著按「開始」那一下會落空
 document.querySelector(".wrap").addEventListener("keydown", e => { if (e.target.id === "code" && e.key === "Enter") ACT.join(); });
-function newGame() { S.moves = []; S.first = (Math.random() * 4) | 0; ghost = null; aiKey = ""; save(); render(); }
-$("btnNew").onclick = () => S.moves.length && V.over < 0 ? ask("放棄這盤、重新開始？", newGame) : newGame();
+function newGame(go) { S.started = go === true; S.moves = []; S.first = (Math.random() * 4) | 0; ghost = null; aiKey = ""; save(); render(); }
+$("btnNew").onclick = () => !V.on ? newGame(true) : S.moves.length && V.over < 0 ? ask("放棄這盤、重新開始？", newGame) : newGame();
 $("btnUndo").onclick = () => { ghost = null; aiKey = ""; do { S.moves.pop(); V = view(); } while (S.moves.length && V.seats[V.G.turn] === null); save(); render(); };
 const bind = (sel, f) => document.querySelectorAll(sel + " button").forEach(b => b.onclick = () => f(b.dataset));
 bind("#numSeg", d => { if (d.n === "2") location.href = "quoridor.html"; });
