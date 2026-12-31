@@ -31,16 +31,19 @@
   const top = document.createElement("div"); top.className = "m-top";
   const bot = document.createElement("div"); bot.className = "m-bot";
   const setup = document.createElement("details"); setup.className = "m-setup"; setup.open = true;
-  setup.innerHTML = `<summary><span class="label">設定</span><span class="sum"></span></summary>`;
+  setup.innerHTML = `<summary><span class="label">${window.BX ? "玩法" : "設定"}</span><span class="sum"></span></summary>`;
   const moved = [];                                                // [元素, 原位的記號]
   const mark = el => { const c = document.createComment("m"); el.parentNode.insertBefore(c, el); moved.push([el, c]); return el; };
 
   // 要搬的東西
   const pick = sel => [...panel.children].filter(el => el.matches(sel));
   const topEls = pick(".status, .score");
-  const botEls = pick(".actions, .confirm, .scorebox, .group").filter(el => !el.matches(".group") || /吃掉/.test(el.textContent.slice(0, 20)))
+  const botEls = pick(".actions, .confirm, .scorebox, .group").filter(el => !el.matches(".group") || el.querySelector(".caps"))
     .sort((a, b) => a.matches(".group") - b.matches(".group"));   // 暗棋「被吃掉的子」也貼著棋盤
-  const setEls = pick(".group").filter(el => el.id !== "netBox" && el.querySelector(".seg"));   // 有選項按鈕的才是設定（棋譜、被吃掉的子不算）
+  const allSet = pick(".group").filter(el => el.id !== "netBox" && el.querySelector(".seg"));   // 有選項按鈕的才是設定（棋譜、被吃掉的子不算）
+  // 12-31（Gabi：「有些遊戲的設定也可以額外按一個設定去調整參數 不然好雜」）：畫面上只留「怎麼玩、幾個人」，其他參數搬進 ⚙ 面板（settings.js）
+  const setEls = window.BX ? allSet.filter(el => el.querySelector("#modeSeg, #numSeg, #humSeg, #countSeg, #varSeg")) : allSet;
+  if (window.BX) { const ps = allSet.filter(el => !setEls.includes(el)); if (ps.length) { window.BX.add(ps); window.BX.row(document.getElementById("netBox") || setEls[setEls.length - 1]); } }
 
   let on = false;
   function apply() {
@@ -50,7 +53,7 @@
     if (on) {
       topEls.forEach(el => top.appendChild(mark(el)));
       botEls.forEach(el => bot.appendChild(mark(el)));
-      if (setEls.length) {
+      if (setEls.length > (window.BX ? 1 : 0)) {                    // 只剩「玩法」一組時不用再包一層摺疊
         panel.insertBefore(setup, setEls[0]);
         setEls.forEach(el => setup.appendChild(mark(el)));
         const nb = document.getElementById("netBox");              // 連線的房間資訊放在設定外面：收起來也看得到

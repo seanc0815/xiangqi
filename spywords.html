@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="揪團小館"><meta name="theme-color" content="#131917"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><title>特務暗號</title>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="揪團小館"><meta name="theme-color" content="#131917"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><script src="settings.js"></script><title>特務暗號</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
@@ -320,19 +320,28 @@ const rules = () => `<details><summary>${T("怎麼玩", "How to play")}</summary
 const langSel = () => `<label><span>${P("語言", "Language")}</span><select data-set="lang"><option value="both"${S.lang === "both" ? " selected" : ""}>中文＋English</option><option value="zh"${S.lang === "zh" ? " selected" : ""}>只有中文</option><option value="en"${S.lang === "en" ? " selected" : ""}>English only</option></select></label>`;
 const netNote = () => M.fail ? T("連不上伺服器，檢查網路，會自動重試", "Can't reach the server. Retrying…") : !M.up() ? T("連線中…", "Connecting…") : "";
 
+const gear = () => window.BX ? BX.gear() : "";
+const opts = () => `<label><span>${P("每回合時間", "Time per turn")}</span><select data-set="secs">${[0, 60, 90, 120, 180].map(n => `<option value="${n}"${S.secs === n ? " selected" : ""}>${n ? n + P(" 秒", " s") : P("不限時", "No limit")}</option>`).join("")}</select></label>
+  ${langSel()}
+  <details><summary>${T("加自己的詞", "Add your own words")}</summary><textarea data-set="own" placeholder="${P("一行一個，可以寫「中文 = English」", "One per line")}">${esc(S.own)}</textarea><p class="muted">${T("每局最多混進 8 個，用按開始的人寫的。", "Up to 8 per game, taken from whoever presses start.")}</p></details>`;
+let box = null;
 function render() {
+  if (window.BX) {                                    // 語言、時間、自己的詞放進 ⚙ 設定（settings.js）
+    if (!box) { box = document.createElement("div"); box.id = "setbox"; box.className = "setbox"; BX.add([box]); box.addEventListener("change", onSet); }
+    put("setbox", M.code ? opts() : langSel());
+  }
   const inRoom = !!M.code, pl = inRoom && playing();
   $("home").hidden = inRoom; $("lobby").hidden = !inRoom || pl; $("game").hidden = !pl;
   if (!inRoom) return renderHome();
   if (pl) renderGame(); else renderLobby();
 }
 function renderHome() {
-  put("home", `<div class="top"><h1>${T("特務暗號", "Secret Words")}</h1><a class="pill" href="./">← ${P("首頁", "Home")}</a></div>
+  put("home", `<div class="top"><h1>${T("特務暗號", "Secret Words")}</h1><a class="pill" href="./">← ${P("首頁", "Home")}</a>${gear()}</div>
   <p class="muted">${T("兩隊連線猜詞。隊長給一個提示，隊友找出自己隊的詞，小心刺客。2 人以上就能玩。", "Two teams race to find their words from one-word clues. 2+ players, each on their own phone.")}</p>
   <label><span>${P("你的名字", "Your name")}</span><input data-set="name" maxlength="10" autocomplete="off" value="${esc(S.name)}"></label>
   <button class="big go" data-act="create">${T("開房間", "Create a room")}</button>
   <div class="joinrow"><input id="joinCode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="${P("房號", "Code")}" aria-label="${P("房號", "Room code")}"><button class="big" data-act="join">${T("加入", "Join")}</button></div>
-  <div class="err" role="alert">${note}</div>${langSel()}${rules()}`);
+  <div class="err" role="alert">${note}</div>${window.BX ? "" : langSel()}${rules()}`);
 }
 function teamBox(t, ms) {
   const me = M.mine, mas = ms.filter(d => on(d, t) && d.m), ops = ms.filter(d => on(d, t) && !d.m), nm = d => esc(d.name) + (d.pid === me.pid ? ` (${P("你", "you")})` : "");
@@ -343,7 +352,7 @@ function teamBox(t, ms) {
 }
 function renderLobby() {
   const ms = M.members(), l = lineup(ms), idle = ms.filter(d => !d.t);
-  put("lobby", `<div class="top"><div><div class="muted">${P("房號", "Room")}</div><div class="code">${esc(M.code)}</div></div><button class="pill" data-act="leave">${P("離開", "Leave")}</button></div>
+  put("lobby", `<div class="top"><div><div class="muted">${P("房號", "Room")}</div><div class="code">${esc(M.code)}</div></div><button class="pill" data-act="leave">${P("離開", "Leave")}</button>${gear()}</div>
   <button class="big" data-act="share">${T("傳邀請連結給朋友", "Share the invite link")}</button><p class="muted" role="status">${netNote() || note || (ms.length < 2 ? T("目前只有你。如果是要加入朋友，確認一下房號。", "Only you are here. Joining a friend? Check the code.") : "")}</p>
   <div class="two">${teamBox("r", ms)}${teamBox("b", ms)}</div>
   <div><h2>${T("只有兩支手機也能分兩隊", "Two teams, two phones")}</h2><p class="muted">${T("一支給兩位隊長一起看答案，另一支放中間給兩隊輪流猜。", "One phone shows the key to both spymasters. The other sits in the middle for both teams to guess on.")}</p>
@@ -354,9 +363,7 @@ function renderLobby() {
   <button class="big" data-act="random"${ms.length < 2 ? " disabled" : ""}>${T("隨機分隊", "Random teams")}</button>
   <button class="big go" data-act="start"${l.ok && M.up() ? "" : " disabled"}>${l.solo ? T("開始（單隊挑戰）", "Start (one-team challenge)") : T("開始", "Start")}</button>
   ${l.ok ? "" : `<p class="muted">${T("每隊要 1 位隊長和至少 1 位隊員。只有 2～3 個人就全部選同一隊。", "Each team needs a spymaster and a teammate. With 2–3 people, all join the same team.")}</p>`}
-  <label><span>${P("每回合時間", "Time per turn")}</span><select data-set="secs">${[0, 60, 90, 120, 180].map(n => `<option value="${n}"${S.secs === n ? " selected" : ""}>${n ? n + P(" 秒", " s") : P("不限時", "No limit")}</option>`).join("")}</select></label>
-  ${langSel()}
-  <details><summary>${T("加自己的詞", "Add your own words")}</summary><textarea data-set="own" placeholder="${P("一行一個，可以寫「中文 = English」", "One per line")}">${esc(S.own)}</textarea><p class="muted">${T("每局最多混進 8 個，用按開始的人寫的。", "Up to 8 per game, taken from whoever presses start.")}</p></details>${rules()}`);
+  ${window.BX ? "" : opts()}${rules()}`);
 }
 function renderGame() {
   const me = M.mine, g = me.game, st = replay(g, me.log), ms = M.members(), key = me.m || !!st.over;
@@ -457,10 +464,11 @@ const ACT = {
   menu() { const go = () => { note = ""; M.setGame({ lobby: true }); }; if (replay(M.mine.game, M.mine.log).over) go(); else ask(T("結束這局，全部人一起回大廳？", "End this game and take everyone to the lobby?"), go); },
 };
 document.querySelector("main").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b && !b.disabled) ACT[b.dataset.act](b); });
-document.querySelector("main").addEventListener("change", e => {
+function onSet(e) {
   const k = e.target.dataset.set; if (!k) return;
   S[k] = k === "secs" ? +e.target.value : e.target.value; saveS(); if (k === "lang") note = ""; if (M.code) M.publish(); if (k !== "name" && k !== "own") render();
-});
+}
+document.querySelector("main").addEventListener("change", onSet);
 document.querySelector("main").addEventListener("keydown", e => { if (e.target.id === "joinCode" && e.key === "Enter" && !e.isComposing) ACT.join(); });
 
 (function init() {

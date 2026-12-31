@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="揪團小館"><meta name="theme-color" content="#131917"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><title>誰是臥底</title>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="揪團小館"><meta name="theme-color" content="#131917"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style><script>if('serviceWorker' in navigator&&(location.protocol==='https:'||['localhost','127.0.0.1'].includes(location.hostname)))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><script src="settings.js"></script><title>誰是臥底</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
@@ -165,7 +165,8 @@ function fix() { S.n = Math.min(12, Math.max(3, S.n)); S.uc = Math.min(Math.max(
 function setup(open) {
   fix(); save("undercover-set", S);
   document.title = t("title"); document.documentElement.lang = S.lang === "en" ? "en" : "zh-Hant";
-  const top = el("div", "top"), back = el("a", "back", t("all")); back.href = "games.html"; top.append(el("h1", "", t("title")), back);
+  const top = el("div", "top"), back = el("a", "back"); back.textContent = S.lang === "en" ? "← Games" : "← 全部遊戲"; back.style.whiteSpace = "nowrap"; back.style.marginLeft = "auto"; back.href = "games.html"; top.append(el("h1", "", t("title")), back);
+  if (window.BX) { const g = el("span"); g.innerHTML = BX.gear(); top.append(g.firstChild); }            // ⚙ 設定（settings.js）：語言、名字放裡面
   const lang = el("section"), seg = el("div", "seg"); lang.append(el("h2", "", t("lang")), seg);
   for (const [v, x] of [["both", "中文＋English"], ["zh", "只有中文"], ["en", "English only"]]) {
     const b = el("button", "chip", x); b.onclick = () => { S.lang = v; setup(); }; b.setAttribute("aria-pressed", S.lang === v); seg.append(b);
@@ -182,7 +183,8 @@ function setup(open) {
     const q = el("input"); q.maxLength = 12; q.value = S.names[i] || ""; q.placeholder = t("pno", i + 1); q.setAttribute("aria-label", t("pno", i + 1));
     q.oninput = () => { S.names[i] = q.value.trim(); save("undercover-set", S); }; box.append(q);
   }
-  page(false, top, el("p", "muted", t("intro")), G && el("button", "big", t("resume"), () => render()), lang, cnt, det, el("button", "big go", t("start"), newGame));
+  page(false, top, el("p", "muted", t("intro")), G && el("button", "big", t("resume"), () => render()), !window.BX && lang, cnt, !window.BX && det, el("button", "big go", t("start"), newGame));
+  if (window.BX) { document.querySelectorAll(".bx-slot > *").forEach(x => x.remove()); BX.add([lang, det]); }
   lockT = 0;
 }
 
