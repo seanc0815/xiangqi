@@ -2,6 +2,7 @@
    鍵＝畫面上的中文（前後空白不算），{} ＝任何內容；值裡 {1} ＝第 1 個 {}（自動再翻一次），{1:step} ＝加單位、超過 1 加 s。
    新增／改遊戲文字時，中文改了這裡也要改；沒有的句子畫面會留中文，BX.miss 看得到。 */
 window.BX_EN = {
+  "密電攔截": "Crosswire", "4 人以上・連線": "4+ players · online",
   "剩 {} 隻": "{1} left", "守完了": "Clear", "連殺": "kills", "城破了！": "The wall falls!", "城牆 −{}": "Wall −{1}", "漏了 {} 隻": "{1} got through", "對手全守住": "Enemy held", "全部守住！": "All held!",
   /* 共用 */
   "揪團小館": "Game Hangout", "← 全部遊戲": "← Games", "← 全部棋類": "← Games", "← 揪團小館": "← Games", "← 回揪團小館": "← Games", "回到棋類首頁": "Back to all games",

@@ -8,7 +8,7 @@
   "use strict";
   const LS = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
   const page = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "");
-  const en = LS.get("bbx-lang") === "en", OWN = page === "spywords" || page === "undercover";   // 這兩個自己就有中英文
+  const en = LS.get("bbx-lang") === "en", OWN = page === "spywords" || page === "undercover" || page === "crosswire";   // 這兩個自己就有中英文
   const ZH = /[\u3400-\u9fff]/;
   document.documentElement.lang = en ? "en" : "zh-Hant";
 
@@ -165,6 +165,7 @@
   /* ───── 每一頁要搬進面板的東西 ───── */
   document.addEventListener("DOMContentLoaded", () => {
     if (en && page === "spywords") document.title = "Secret Words";
+    if (en && page === "crosswire") document.title = "Crosswire";
     const $ = s => document.querySelector(s), up = (s, p) => { const e = $(s); return e && e.closest(p); };
     if (en && !OWN) {
       document.title = tr(document.title);
